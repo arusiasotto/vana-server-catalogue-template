@@ -1,5 +1,5 @@
 name = "Touch Controls"
-version = "1.5.2"
+version = "1.6.0"
 description = "Three edge touch panels — Move stick, Cam stick, and Accept/Cancel/Menu — each draggable along the screen edge."
 permissions = ["input.capture", "ui.native"]
 
@@ -15,14 +15,32 @@ default = false
 label = "Light Panel"
 help = "On: outline sticks and buttons (no dark fills on the canvas). Edge heading tabs are still drawn by the client."
 
-[settings.scale]
+[settings.move_scale]
 type = "int"
 default = 100
 min = 60
 max = 160
 step = 5
-label = "Scale"
-help = "Size of the sticks and buttons (percent)."
+label = "Move: Scale"
+help = "Size of the movement stick (percent)."
+
+[settings.cam_scale]
+type = "int"
+default = 100
+min = 60
+max = 160
+step = 5
+label = "Cam: Scale"
+help = "Size of the camera stick (percent)."
+
+[settings.btns_scale]
+type = "int"
+default = 100
+min = 60
+max = 160
+step = 5
+label = "Keys: Scale"
+help = "Size of the Accept / Cancel / Menu buttons (percent)."
 
 [settings.deadzone]
 type = "int"

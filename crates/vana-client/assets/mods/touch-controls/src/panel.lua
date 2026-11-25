@@ -7,34 +7,47 @@ local function u_scale()
   return hud.screen().ui_scale
 end
 
-function M.stick_size()
+local function scale_pct(zone)
+  local v = settings.get(zone .. "_scale")
+  if v == nil then
+    v = settings.get("scale")
+  end
+  return v or 100
+end
+
+local function radius(zone)
   local u = u_scale()
-  local base = 64 * (settings.get("scale") or 100) / 100
+  local base = 64 * scale_pct(zone) / 100
   local r = math.floor(base * u)
   local pad = math.floor(6 * u)
+  return u, r, pad
+end
+
+function M.stick_size(zone)
+  local u, r, pad = radius(zone or "move")
   local side = pad + 2 * r + pad
   return u, r, side, pad
 end
 
-function M.btn_size()
-  local u, r = M.stick_size()
+function M.btn_size(zone)
+  zone = zone or "btns"
+  local u, r, pad = radius(zone)
   local btn = math.max(40, math.floor(r * 0.72))
   local gap = math.floor(8 * u)
-  local pad = math.floor(6 * u)
   local tray_w = 3 * btn + 2 * gap
   local w = pad + tray_w + pad
   local h = pad + btn + pad
   return u, r, btn, gap, w, h, pad
 end
 
-function M.geo_stick()
-  local u, r, side, pad = M.stick_size()
+function M.geo_stick(zone)
+  local u, r, side, pad = M.stick_size(zone)
   local cx, cy = side / 2, pad + r
-  return { w = side, h = side, u = u, r = r, cx = cx, cy = cy }
+  return { w = side, h = side, u = u, r = r, cx = cx, cy = cy, zone = zone }
 end
 
 function M.geo_btns()
-  local u, r, btn, gap, w, h, pad = M.btn_size()
+  local u, r, btn, gap, w, h, pad = M.btn_size("btns")
   return { w = w, h = h, u = u, r = r, btn = btn, gap = gap, pad = pad, tray_w = w - 2 * pad,
     tray = { x = pad, y = pad } }
 end
@@ -79,17 +92,17 @@ local function stick_cmds(st, cx, cy, r, u, tag, lite)
 end
 
 function M.draw_move(sticks, lite)
-  local g = M.geo_stick()
+  local g = M.geo_stick("move")
   return stick_cmds(sticks.move, g.cx, g.cy, g.r, g.u, "Move", lite)
 end
 
 function M.draw_cam(sticks, lite)
-  local g = M.geo_stick()
+  local g = M.geo_stick("cam")
   return stick_cmds(sticks.cam, g.cx, g.cy, g.r, g.u, "Cam", lite)
 end
 
 function M.draw_btns(lite)
-  local u, _, btn, gap, w, _, pad = M.btn_size()
+  local u, _, btn, gap, w, _, pad = M.btn_size("btns")
   local tx, ty = pad, pad
   local tw = w - 2 * pad
   local d = {}

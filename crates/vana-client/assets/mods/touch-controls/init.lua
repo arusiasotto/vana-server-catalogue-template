@@ -4,11 +4,19 @@ local keys = require("src.keys")
 local panel = require("src.panel")
 
 local CANVAS = "c"
+local function panel_scale(zone)
+  local v = settings.get(zone .. "_scale")
+  if v == nil then
+    v = settings.get("scale")
+  end
+  return v or 100
+end
+
 local WINS = {
-  { id = "touch_move", zone = "move", title = "Move", geo = panel.geo_stick, draw = panel.draw_move,
-    hit = panel.hit_stick },
-  { id = "touch_cam", zone = "cam", title = "Cam", geo = panel.geo_stick, draw = panel.draw_cam,
-    hit = panel.hit_stick },
+  { id = "touch_move", zone = "move", title = "Move", geo = function() return panel.geo_stick("move") end,
+    draw = panel.draw_move, hit = panel.hit_stick },
+  { id = "touch_cam", zone = "cam", title = "Cam", geo = function() return panel.geo_stick("cam") end,
+    draw = panel.draw_cam, hit = panel.hit_stick },
   { id = "touch_btns", zone = "btns", title = "Keys", geo = panel.geo_btns, draw = panel.draw_btns,
     hit = panel.hit_btns },
 }
@@ -141,7 +149,7 @@ end
 
 local function window_frame(win)
   local g = win.geo()
-  return ("%s:%d:%d:%d"):format(win.id, g.w, g.h, settings.get("scale") or 100)
+  return ("%s:%d:%d:%d"):format(win.id, g.w, g.h, panel_scale(win.zone))
 end
 
 local function define_window(win)
