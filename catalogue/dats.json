@@ -1,4 +1,24 @@
 {
   "format": 1,
-  "mods": []
+  "mods": [
+    {
+      "id": "vanadreams-chapter-i-client-dats",
+      "name": "VanaDreams Chapter I (client DATs)",
+      "kind": "pack",
+      "version": "0.1.0",
+      "authors": [
+        "Arusia",
+        "VanaDreams"
+      ],
+      "description": "Modified and supplemental FFXI client DAT files for VanaDreams Chapter I. Install through the client's DAT pack installer; only intended for use with the VanaDreams server.",
+      "homepage": "https://github.com/arusiasotto/vana-server-catalogue-template/releases/tag/vanadreams-chapter-i-client-dats-0.1.0",
+      "files": [
+        {
+          "url": "https://github.com/arusiasotto/vana-server-catalogue-template/releases/download/vanadreams-chapter-i-client-dats-0.1.0/VanaDreams-ChapterI-client-dats-20261120-2231.zip",
+          "sha256": "6cf6e81af60d63c66af7d39d4d8acd28269a668c76044d34f21b0afb7b29f633",
+          "size": 1232481
+        }
+      ]
+    }
+  ]
 }
