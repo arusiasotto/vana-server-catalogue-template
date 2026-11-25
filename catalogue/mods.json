@@ -6,8 +6,11 @@
       "name": "Touch Controls",
       "kind": "lua",
       "version": "1.5.2",
-      "authors": [],
+      "authors": [
+        "Arusia"
+      ],
       "description": "Three edge touch panels \u2014 Move stick, Cam stick, and Accept/Cancel/Menu \u2014 each draggable along the screen edge.",
+      "homepage": "https://github.com/arusiasotto/vana-client",
       "files": [
         {
           "path": "init.lua",
