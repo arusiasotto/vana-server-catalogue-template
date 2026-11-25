@@ -2,6 +2,47 @@
   "format": 1,
   "mods": [
     {
+      "id": "touch-controls",
+      "name": "Touch Controls",
+      "kind": "lua",
+      "version": "1.6.0",
+      "authors": ["Arusia"],
+      "description": "Three edge touch panels — Move stick, Cam stick, and Accept/Cancel/Menu — each draggable along the screen edge with per-panel scale.",
+      "homepage": "https://github.com/arusiasotto/vana-server-catalogue-template",
+      "files": [
+        {
+          "path": "init.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/touch-controls/init.lua",
+          "sha256": "71d137c1ae4755f590ab636afffa06d667c33a20d89ccdced27280345afe4794",
+          "size": 6205
+        },
+        {
+          "path": "mod.toml",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/touch-controls/mod.toml",
+          "sha256": "7a20c16acaf81551f827ca6d6925ad14c303203effda5e92721a361a352ae245",
+          "size": 1714
+        },
+        {
+          "path": "src/keys.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/touch-controls/src/keys.lua",
+          "sha256": "821a028df34250cca4208b75e5d206ce06a2688e09e9826349c46f39bd4ed00c",
+          "size": 1417
+        },
+        {
+          "path": "src/panel.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/touch-controls/src/panel.lua",
+          "sha256": "409c1116070096514a66ef9ea04a7203562fa59e16ea9741a4553693c85582cb",
+          "size": 3849
+        },
+        {
+          "path": "tests/init_loads.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/touch-controls/tests/init_loads.lua",
+          "sha256": "7ecc75d22d3f5afdad44ab4a6e8810fe773e77d1bef9eaa604b8376b9ea618fa",
+          "size": 344
+        }
+      ]
+    },
+    {
       "id": "example-stub",
       "name": "Example stub (remove me)",
       "kind": "lua",
