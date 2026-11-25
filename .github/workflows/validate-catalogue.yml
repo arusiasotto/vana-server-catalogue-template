@@ -1,0 +1,29 @@
+name: validate-catalogue
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  json:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse catalogue/mods.json
+        run: python3 -m json.tool catalogue/mods.json >/dev/null
+      - name: Parse catalogue/dats.json
+        run: python3 -m json.tool catalogue/dats.json >/dev/null
+      - name: Assert format 1
+        run: |
+          python3 <<'PY'
+          import json, sys
+          for path in ("catalogue/mods.json", "catalogue/dats.json"):
+              with open(path) as f:
+                  data = json.load(f)
+              if data.get("format") != 1:
+                  sys.exit(f"{path}: expected format 1")
+              if not isinstance(data.get("mods"), list):
+                  sys.exit(f"{path}: expected mods array")
+          print("ok")
+          PY

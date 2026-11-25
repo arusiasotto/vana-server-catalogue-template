@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "mods": [
+    {
+      "id": "example-stub",
+      "name": "Example stub (remove me)",
+      "kind": "lua",
+      "version": "0.1.0",
+      "authors": ["Your server"],
+      "description": "Template demo entry. Delete this mod folder and this catalogue row before players use your list.",
+      "homepage": "https://github.com/arusiasotto/vana-server-catalogue-template",
+      "files": [
+        {
+          "path": "init.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/example-stub/init.lua",
+          "sha256": "19f3abd20dfc85f0f709b9d2968598938b5028b84b4898989c3934c7eb476066",
+          "size": 226
+        },
+        {
+          "path": "mod.toml",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/example-stub/mod.toml",
+          "sha256": "a411c42abf3e739630bf45915570067fa4b0cebfb3c1015a57e21b40cfb21e84",
+          "size": 202
+        }
+      ]
+    }
+  ]
+}

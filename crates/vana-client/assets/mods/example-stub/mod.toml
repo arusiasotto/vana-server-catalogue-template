@@ -1,0 +1,4 @@
+name = "Example stub (remove me)"
+version = "0.1.0"
+description = "Template-only demo mod. Delete this folder and its row in catalogue/mods.json when you publish your server catalogue."
+permissions = []
