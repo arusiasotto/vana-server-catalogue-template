@@ -9,6 +9,10 @@ Players configure the vana-client with your **GitHub repository root** (for exam
 
 Both lists use **format 1**: a top-level `"format": 1` and a `"mods"` array. Schema matches [lenonk/vana-client `catalogue/README.md`](https://github.com/lenonk/vana-client/blob/master/catalogue/README.md).
 
+## Ids that already exist on stock
+
+The client merges **Standard** (lenonk) with **Server** (your repo). Entries whose **`id` is already on the standard list are not shown on the Server tab** — stock is canonical. To ship a variant of a stock mod, use a **new id** (fork and rename) or land changes **upstream** in lenonk’s catalogue. Listing the same `id` here with a different `version` does not override stock.
+
 ## `mods.json` fields (summary)
 
 | Field | Meaning |

@@ -45,6 +45,24 @@ The template includes **`example-stub`** as a working demo. Remove it before goi
 | 4 | Keep **`version`** in `mod.toml` and `mods.json` in sync; **bump version** whenever file content changes (same rule as lenonk’s catalogue). |
 | 5 | Commit and push to **`master`** so raw URLs work immediately. |
 
+## Stock mods — do not reuse their ids
+
+The client also loads lenonk’s **Standard** catalogue (stock mods and DAT packs). Your **Server** list is **additive**:
+
+| Situation | What the client does |
+|-----------|----------------------|
+| Your `mods.json` entry uses an `id` **already on stock** | That row is **hidden** on **Get mods → Server**. Stock wins for install/update; your duplicate is ignored in the UI. |
+| Your `id` is **not** on stock | Shown on the Server tab; installs from your repo; **Update** when you bump `version`. |
+
+You **cannot** override a stock mod by listing the same `id` with different files or a higher version in this repo.
+
+**To change stock behaviour:**
+
+- **Fork and rename** — copy the mod to a **new** `id` (folder, `mod.toml`, and catalogue entry), customize, and list only the new id here, or  
+- **Upstream** — contribute the change to [lenonk/vana-client `catalogue/`](https://github.com/lenonk/vana-client/tree/master/catalogue).
+
+Version mismatches between your repo and stock for the **same id** do not create a second offer; players use **Standard** for that id or install your renamed fork under Server.
+
 ## Semver and updates
 
 - Installed mods are compared by **semver** on the catalogue `version` field.
