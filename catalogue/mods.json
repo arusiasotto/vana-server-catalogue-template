@@ -1223,6 +1223,92 @@
           "size": 19252
         }
       ]
+    },
+    {
+      "authors": [
+        "Arusia"
+      ],
+      "commands": {
+        "cs": {
+          "args": "<word> | run <word> | add [all] <word> <command>; <command> | remove <word> | stop | reload | list",
+          "help": "Runs or edits named command scripts.",
+          "forms": [
+            {
+              "args": "run <word>",
+              "help": "Runs a saved script."
+            },
+            {
+              "args": "add [all] <word> <command>; <command>",
+              "help": "Saves a script for this job (all: every job); ; between lines."
+            },
+            {
+              "args": "remove <word>",
+              "help": "Deletes a saved script."
+            },
+            {
+              "args": "stop",
+              "help": "Stops the script that is running."
+            },
+            {
+              "args": "reload",
+              "help": "Reads scripts from disk again."
+            },
+            {
+              "args": "list",
+              "help": "Lists this job's scripts with their lines."
+            }
+          ]
+        }
+      },
+      "description": "Named multi-line command scripts per job (and for every job): run them with //cs <word>. Lines can wait, chain with then after the previous step finishes (game.pending / actions.when_done), or burst for no link gap.",
+      "id": "command-script",
+      "kind": "lua",
+      "name": "Command Script",
+      "version": "1.1.0",
+      "files": [
+        {
+          "path": "init.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/command-script/init.lua",
+          "sha256": "4101631fad7cb9ef8fdb3945f8e4a1ffb0fe826533dd4d07cf9d12de89fb4169",
+          "size": 4280
+        },
+        {
+          "path": "mod.toml",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/command-script/mod.toml",
+          "sha256": "23164452372b598eec128c7105df0e1c7931c7ae85a92d8f2a75dabd073622cd",
+          "size": 1304
+        },
+        {
+          "path": "src/data.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/command-script/src/data.lua",
+          "sha256": "1ac52a092fbc2d3c4a477d912f929d8e51129330787082fb6e6a3779b62def2c",
+          "size": 4461
+        },
+        {
+          "path": "src/jobs.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/command-script/src/jobs.lua",
+          "sha256": "2c64199a197839727ee79fb17addf7a17e8b4fbc2768cfbe733ac28cebff4f77",
+          "size": 664
+        },
+        {
+          "path": "src/manager.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/command-script/src/manager.lua",
+          "sha256": "31f3271d8943e90dcc02dafafacc9523c2eb79ec9bcbd15f691c967b4d2f6340",
+          "size": 10715
+        },
+        {
+          "path": "src/match.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/command-script/src/match.lua",
+          "sha256": "8967357fcde7b83826da7251755270db70d9118facd570063c4ac525e6f60101",
+          "size": 3985
+        },
+        {
+          "path": "src/runner.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/command-script/src/runner.lua",
+          "sha256": "42359ff24b8ed7b2149160e6d62201219a9ee880e25287e2f1170bbfbe4ff3a5",
+          "size": 9338
+        }
+      ]
     }
   ]
 }
