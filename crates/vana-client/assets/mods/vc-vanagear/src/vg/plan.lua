@@ -5,6 +5,11 @@ local vdata = require("src.vg.data")
 
 local M = {}
 
+-- Yields in the builder worker when plan work runs there; a no-op in tests.
+local function pace()
+  require("src.build.pick").pace()
+end
+
 M.H = {
   ability = function(id) return res.ability(id) end,
   spell = function(id) return res.spell(id) end,
@@ -210,6 +215,7 @@ function M.Spells(who)
   for _, id in ipairs(M.H.spells() or {}) do known[id] = true end
   local list, seen = {}, {}
   for id = 1, 1023 do
+    pace()
     if known[id] then
       local s = M.H.spell(id)
       if s and SKILL_IDS[s.skill] then
@@ -367,6 +373,7 @@ function M.For(who, equipment, opts)
   local by_name = {}
   local sub_level = who.SubLevel or 0
   for id, a in pairs(vdata.Abilities()) do
+    pace()
     local mine = ((a.job == who.Job) and (a.level <= who.Level))
       or ((a.job == who.Sub) and (a.level <= sub_level))
     if mine then
@@ -407,6 +414,7 @@ function M.For(who, equipment, opts)
     return (s and s.level) or 999
   end
   for id, ws in pairs(vdata.Weaponskills()) do
+    pace()
     if skills_in_hand[ws.skill] and next(ws.wsc) ~= nil and ws.level <= skill_of(ws.skill) then
       local rec = M.H.ability(id)
       local display = (rec and rec.name) or ws.key
@@ -435,6 +443,7 @@ function M.For(who, equipment, opts)
   for _, o in ipairs(out) do have[string.lower(o.Name)] = true end
   local ok_spells, known = pcall(M.Spells, who)
   for _, s in ipairs(ok_spells and known or {}) do
+    pace()
     local set_name = M.WsSetName(s.Name)
     local kind = M.SpellMode(s.Skill, s.Name)
     if roles.Modes[set_name] ~= nil then kind = set_name end

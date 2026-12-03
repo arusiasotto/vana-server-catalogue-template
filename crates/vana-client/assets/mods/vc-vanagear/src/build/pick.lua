@@ -35,18 +35,42 @@ M.pace = function() end
 -- An item's record, read once (records never change; each read is a call into the game), with the server's level,
 -- jobs, slots and weapon figures over the client's where the server's tables know the item.
 local records = {}
+local records_n = 0
+local RECORD_MAX = 8000
+
+local function trim_records()
+  if records_n <= RECORD_MAX then return end
+  records, records_n = {}, 0
+end
+
 function M.item(id)
-  local r = records[id]
-  if r == nil then
-    r = M.H.item(id)
-    r = r and server.apply(id, r) or false
-    records[id] = r
+  if records[id] ~= nil then
+    local r = records[id]
+    return r or nil
   end
+  local r = M.H.item(id)
+  r = r and server.apply(id, r) or false
+  trim_records()
+  records[id] = r
+  records_n = records_n + 1
   return r or nil
 end
 
 
 local cache = {}
+local cache_n = 0
+local STATS_MAX = 4000
+
+local function trim_stats()
+  if cache_n <= STATS_MAX then return end
+  cache, cache_n = {}, 0
+end
+
+function M.clear_caches()
+  records, records_n = {}, 0
+  cache, cache_n = {}, 0
+end
+
 -- An item's stats: by id, or by id and augment lines for an owned piece with them. The server's figures where its
 -- tables know the item (the augment lines added on top), else read from the item's description.
 function M.stats_of(id, augments)
@@ -61,7 +85,9 @@ function M.stats_of(id, augments)
       local r = M.item(id)
       s = stats.parse(r and r.description or "", augments)
     end
+    trim_stats()
     cache[key] = s
+    cache_n = cache_n + 1
   end
   return s
 end
@@ -202,20 +228,24 @@ local function by_share(cands, ref, set, used)
   return best, best_sh
 end
 
--- The pieces the job (and support job) and race may wear in each slot at a level (nil: any), from the index: {slot = {{id, rec, s}}},
--- stats read as they go. Paced.
+-- One equipment slot's wearable pieces at a level (nil: any), from the index. Paced.
+function M.candidates_slot(index, slot, job_id, race, level, sub_id)
+  local list = {}
+  for _, id in ipairs(index[slot] or {}) do
+    local rec = M.item(id)
+    if M.fits(rec, slot, job_id, race, level, sub_id) then
+      list[#list + 1] = { id = id, key = id, rec = rec, s = M.stats_of(id) }
+    end
+    M.pace()
+  end
+  return list
+end
+
+-- Every slot at once (tests and one-shot callers); the worker builds with candidates_slot.
 function M.candidates(index, job_id, race, level, sub_id)
   local out = {}
   for slot = 0, 15 do
-    local list = {}
-    for _, id in ipairs(index[slot] or {}) do
-      local rec = M.item(id)
-      if M.fits(rec, slot, job_id, race, level, sub_id) then
-        list[#list + 1] = { id = id, key = id, rec = rec, s = M.stats_of(id) }
-      end
-      M.pace()
-    end
-    out[slot] = list
+    out[slot] = M.candidates_slot(index, slot, job_id, race, level, sub_id)
   end
   return out
 end

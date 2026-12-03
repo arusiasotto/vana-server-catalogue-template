@@ -76,6 +76,7 @@ score.Compile = function(mode)
     -- counts toward it, and the bonus for the pieces worn is added before caps
     c.sets, c.setOf = {}, {};
     for setId, s in pairs((vdata.GearSets ~= nil) and vdata.GearSets() or {}) do
+        pace();
         local mods = {};
         for _, m in ipairs(s.mods) do
             local keys = {};
@@ -206,6 +207,7 @@ score.Build = function(mode, pieces, who, slots, petTypes, withSub)
         pace();
         cands[slot] = {};
         for _, piece in ipairs(pieces) do
+            pace();
             if (piece.Equippable) and (pieces_of.can_wear(piece, slot, who, withSub)) then
                 local v = vector(piece, slot, mode, petTypes);
                 if (next(v) ~= nil) then
@@ -246,6 +248,7 @@ score.Build = function(mode, pieces, who, slots, petTypes, withSub)
             local base = total(mode, totals);
             local ranked = {};
             for _, c in ipairs(cands[slot]) do
+                pace();
                 if (not used[c.piece]) then
                     -- worth what it adds less what it pushes out of the slots it clashes with
                     local out = clashes(c, slot);
@@ -292,9 +295,11 @@ score.Build = function(mode, pieces, who, slots, petTypes, withSub)
     local function trySets()
         local improved = false;
         for _, st in ipairs(mode.sets or {}) do
+            pace();
             local trial, taken, placed = {}, {}, 0;
             for _, slot in ipairs(slots) do
                 for _, c in ipairs(cands[slot]) do
+                    pace();
                     if (st.members[c.piece.Id]) and (not taken[c.piece]) then
                         trial[slot] = c; taken[c.piece] = true; placed = placed + 1;
                         break;

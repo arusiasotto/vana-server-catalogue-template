@@ -37,7 +37,12 @@ res = setmetatable({
   job = function(id) return ({ "WAR", "MNK", "WHM" })[id] end,
 }, { __index = function() return function() return nil end end })
 storage = { character = { builder = { jobs = {}, modes = {} } } }
-settings = { get = function(k) if k == "cap" then return "Auto" end if k == "engine" then return false end return true end }
+settings = { get = function(k)
+  if k == "cap" then return "Auto" end
+  if k == "build" then return "auto" end
+  if k == "engine" then return false end
+  return true
+end }
 packets.inject_out = function(d) sent[#sent + 1] = d end
 
 local run = require("src.build.run")
@@ -45,7 +50,7 @@ local core = require("src.core")
 run.RANGES = { { 1101, 1110 } }
 local function settle()
   run.refresh()
-  for _ = 1, 120 do run.frame() end
+  run.pump_idle()
 end
 settle()
 local modes = run.modes()

@@ -1,7 +1,6 @@
 -- /vg and /gs command handlers (vanagear-compatible subset).
 
 local run = require("src.build.run")
-local trusts = require("src.trusts")
 
 local M = {}
 
@@ -16,7 +15,7 @@ end
 M.LINES = {
   { "/vg", "open the window: your sets, the piece in each slot and why" },
   { "/vg build", "rebuild the sets now (also happens on job change, level up and new gear)" },
-  { "/vg status", "what is running, and the trusts" },
+  { "/vg status", "what is running" },
   { "/vg dt [pdt | mdt | all | off]", "damage taken gear over everything else: physical, magic or both" },
   { "/vg tp default | hybrid | acc", "which fighting set you wear" },
   { "/vg nuke power | acc", "damage or accuracy for nukes and enfeebles" },
@@ -32,12 +31,7 @@ M.LINES = {
   { "/vg upgrades", "pieces in storage that would win a slot" },
   { "/vg set <set> <slot> <item | auto>", "change one slot of a built set (auto: the builder picks again)" },
   { "/vg wear <set>", "put a built set on now" },
-  { "/vg trusts on | off", "give your called trusts the stats of a set from your bags; off stops sending" },
-  { "/vg trusts window", "the Trust gear tab of //vg: each trust's sets, slots and uses" },
-  { "/vg trusts", "your trusts and their sets; /vg trusts <trust> [<set>] shows one" },
-  { "/vg trusts send | rebuild", "send every set again / build the sets again" },
-  { "/vg trusts set <trust> <set> <slot> <item | remove | auto>", "change one slot of a trust's set" },
-  { "/vg trusts use <trust> on | off <action>", "switch a spell, ability or weapon skill off or on for a trust" },
+  { "/vanatrust", "trust gear on Vanadreams (vc-vanatrust mod): /vanatrust help" },
   { "/gs c <word>, /gs equip <set>", "the same as /vg <word> and /vg wear <set>, so GearSwap macros keep working" },
   { "/vg mode <hybrid | acc | pdt | mdt | mb | macc | off>", "Gearshift's toggles" },
   { "/vg file, /vg reload", "which gear file is loaded / read it again" },
@@ -55,13 +49,19 @@ local function status(ctx)
   if st.job then
     say(string.format("Built %d sets for %s%d from %d pieces you carry.", count, st.job, st.level or 0,
       #(st.owned or {})))
+    local cs = run.cache_status()
+    if cs == "loaded" then
+      say("Sets loaded from save for this job (Manual). Rebuild after new gear.")
+    elseif cs == "none" and not run.auto_build() then
+      say("No save for this job yet; /vg build once, then Rebuild only when gear changes.")
+    end
   else
     say("No sets built yet.")
   end
   say(run.active() and "Wearing the built sets." or "Showing the built sets; Wear These Sets is off in the window.")
   local f = ctx.file()
   if f then say("Gear file: " .. f) end
-  trusts.command({})
+  say("Trust gear: /vanatrust (vc-vanatrust mod).")
 end
 
 -- args: the words after /vg. ctx: window(), reload(), file() from init.lua.
@@ -78,7 +78,6 @@ function M.command(args, ctx)
     status(ctx)
   elseif cmd == "build" then
     run.rebuild()
-    trusts.rebuild()
     say("Rebuilding.")
   elseif cmd == "dt" then
     if arg == "pdt" then
@@ -204,9 +203,7 @@ function M.command(args, ctx)
     run.wear_set(set)
     say("Wearing " .. set .. ".")
   elseif cmd == "trusts" then
-    local rest = {}
-    for i = 2, #args do rest[#rest + 1] = args[i] end
-    trusts.command(rest)
+    say("Trust gear moved to /vanatrust (enable the vc-vanatrust mod).")
   elseif cmd == "mode" then
     say(run.toggle(arg ~= "" and arg or "off"))
   elseif cmd == "file" then

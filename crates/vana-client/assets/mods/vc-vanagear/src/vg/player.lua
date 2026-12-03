@@ -55,6 +55,11 @@ local function signature(ctx)
   }, "|")
 end
 
+-- When this matches the last plan.For, the set list from engine.names has not changed.
+function M.plan_key(ctx)
+  return signature(ctx)
+end
+
 -- The sets plan.For builds for you right now, and a lookup by name.
 function M.plan(ctx)
   local sig = signature(ctx)

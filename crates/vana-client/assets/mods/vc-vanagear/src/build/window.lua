@@ -1,9 +1,8 @@
--- //vg window: your sets and trust gear tabs.
+-- //vg window: your job's sets.
 
 local run = require("src.build.run")
 local pick = require("src.build.pick")
 local sets = require("src.build.sets")
-local trust_page = require("src.trust_window")
 local grid = require("src.equip_grid")
 
 local M = {}
@@ -16,6 +15,8 @@ local BAG_LABEL = { [1] = "Mog Safe", [2] = "Storage", [4] = "Mog Locker", [5] =
 local GOOD, FAIR, LOW = { 240, 170, 60, 255 }, { 230, 220, 110, 255 }, { 120, 170, 230, 255 }
 
 local view = { tab = 1, set = 1, slot = nil, job = nil }
+local warn_cache = { key = nil, text = "" }
+local warn_inv = { owned = nil, elsewhere = 0 }
 
 local function preferred_set_index(list)
   local job, lvl = run.state.job, run.state.level or 99
@@ -51,14 +52,6 @@ end
 -- Your-sets tab: centres the grid with side margin.
 function M.canvas_w()
   return math.max(560, grid.SIZE + 40)
-end
-
--- Trust tab: equipment grid on the left, Uses panel on the right (same row).
-M.USES_GAP = 12
-M.USES_W = 260
-
-function M.trust_canvas_w()
-  return grid.SIZE + M.USES_GAP + M.USES_W
 end
 
 local function grid_click_x()
@@ -100,20 +93,42 @@ local function summary(s, def, n)
   return table.concat(out, " ")
 end
 
-local function job_sets()
-  return run.state.job and run.job_sets(run.state.job) or {}
-end
-
 local function set_label(name)
   local def = run.set_def(name)
   return def and def.label or name
 end
 
-local function current()
-  local list = job_sets()
+local function current(list)
   sync_set_view(list)
   local name = list[view.set] or list[1]
   return name, name and run.set_def(name)
+end
+
+local function warn_key(name, r)
+  if not name or not r then return "" end
+  local parts = { name, run.state.owned_sig or "", tostring(#(run.state.elsewhere or {})) }
+  for slot = 0, 15 do
+    local o = r.slots and r.slots[slot]
+    parts[#parts + 1] = o and o.pick and tostring(o.pick.id) or ""
+  end
+  return table.concat(parts, "|")
+end
+
+local function warnings_cached(name, def, r)
+  if not name or not def or not r or r.engine then return "" end
+  local key = warn_key(name, r)
+  if warn_cache.key == key then return warn_cache.text end
+  local text = warnings(name, def, r)
+  warn_cache.key, warn_cache.text = key, text
+  return text
+end
+
+local function sync_warn_inv()
+  local n = #(run.state.elsewhere or {})
+  if run.state.owned_sig ~= warn_inv.owned or n ~= warn_inv.elsewhere then
+    warn_cache.key = nil
+    warn_inv.owned, warn_inv.elsewhere = run.state.owned_sig, n
+  end
 end
 
 local function held(name)
@@ -209,9 +224,8 @@ local function detail(name, def, r)
   return table.concat(parts, " ")
 end
 
-local function player_elements()
-  local list = job_sets()
-  local name, def = current()
+local function player_elements(list)
+  local name, def = current(list)
   local labels = {}
   for i, s in ipairs(list) do labels[i] = set_label(s) end
   local r = name and run.state.built[name]
@@ -234,7 +248,14 @@ local function player_elements()
     page({ type = "text", id = "detail", text = name and def and detail(name, def, r) or "", dim = true }),
   }
   if not eng then
-    out[#out + 1] = page({ type = "text", id = "warn", text = name and def and warnings(name, def, r) or "", colour = FAIR })
+    out[#out + 1] = page({ type = "text", id = "warn", text = name and def and warnings_cached(name, def, r) or "",
+      colour = FAIR })
+  end
+  if not run.auto_build() then
+    local cs = run.cache_status()
+    local hint = (cs == "loaded" or cs == "file") and "Manual: saved sets for this job; Rebuild after new gear."
+      or "Manual: use Rebuild once per job, then again when you get new gear."
+    out[#out + 1] = page({ type = "text", id = "save", text = hint, dim = true })
   end
   out[#out + 1] = page({ type = "buttons", id = "actions", items = { "Rebuild", "Wear Now", "Close" } })
   return out
@@ -242,15 +263,15 @@ end
 
 function M.draw()
   M.apply_layout_scale()
-  local list = job_sets()
+  sync_warn_inv()
+  local list = run.state.job and run.job_sets(run.state.job) or {}
   sync_set_view(list)
   local title = run.state.job and ("vanagear: %s %d"):format(run.state.job, run.state.level or 0) or "vanagear"
-  local els = { { type = "tabs", id = "tabs", items = { "Your sets", "Trust gear" }, at = view.tab } }
-  for _, e in ipairs(player_elements()) do els[#els + 1] = e end
-  for _, e in ipairs(trust_page.elements()) do els[#els + 1] = e end
+  local els = {}
+  for _, e in ipairs(player_elements(list)) do els[#els + 1] = e end
   ui.window(M.WIN, {
-    title = title, width = math.max(M.canvas_w(), M.trust_canvas_w() + 32),
-    help = "Your sets and trust gear, built from what you carry. Grid scale is on this mod's Extras page.",
+    title = title, width = M.canvas_w() + 32,
+    help = "Your sets built from what you carry. Grid scale is on this mod's Extras page. Trust gear: /vanatrust window.",
     elements = els,
   })
 end
@@ -278,8 +299,8 @@ local function alternatives(name, def, slot)
   return cands
 end
 
-local function choose_slot(slot)
-  local name, def = current()
+local function choose_slot(slot, list)
+  local name, def = current(list)
   if not name then return end
   local cands = alternatives(name, def, slot)
   local items = { "Automatic" }
@@ -300,16 +321,11 @@ local function choose_slot(slot)
   end)
 end
 
-function M.open_tab(tab)
-  view.tab = tab or 1
-  M.draw()
-  if not ui.is_open(M.WIN) then ui.open(M.WIN) end
-end
-
 function M.toggle()
   if ui.is_open(M.WIN) then ui.close(M.WIN) return end
   view.tab = 1
-  M.open_tab(1)
+  M.draw()
+  ui.open(M.WIN)
 end
 
 function M.redraw()
@@ -322,14 +338,13 @@ function M.install()
     if e.kind == "set" and e.id == "tabs" then
       view.tab = e.index
       redraw()
-    elseif e.id and e.id:sub(1, 2) == "t_" then
-      trust_page.on_event(e, redraw)
     elseif e.kind == "set" and e.id == "active" then
       run.set_active(e.index == 2)
       redraw()
     elseif e.kind == "press" and e.id == "set" then
+      local list = run.state.job and run.job_sets(run.state.job) or {}
       local labels = {}
-      for i, s in ipairs(job_sets()) do labels[i] = set_label(s) end
+      for i, s in ipairs(list) do labels[i] = set_label(s) end
       ui.menu(labels, function(i)
         if not i then return end
         view.set, view.slot = i, nil
@@ -340,14 +355,16 @@ function M.install()
       if slot then
         view.slot = slot
         redraw()
-        choose_slot(slot)
+        choose_slot(slot, run.state.job and run.job_sets(run.state.job) or {})
       end
     elseif e.kind == "press" and e.id == "actions" then
       if e.index == 1 then
         run.rebuild()
+        warn_cache.key = nil
         redraw()
       elseif e.index == 2 then
-        local name = current()
+        local list = run.state.job and run.job_sets(run.state.job) or {}
+        local name = current(list)
         if name then run.wear_set(name) end
       else
         ui.close(M.WIN)

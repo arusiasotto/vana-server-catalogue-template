@@ -4,12 +4,34 @@ local core = require("src.core")
 local lac = require("src.lac")
 local builder = require("src.build.run")
 local builder_window = require("src.build.window")
-local trusts = require("src.trusts")
-local trust_window = require("src.trust_window")
+local pick = require("src.build.pick")
+
 builder_window.install()
-trusts.window = trust_window.toggle
-builder.extra = trusts.step
-trusts.install()
+
+-- Our sets as names (set name -> slot -> item name: what was built, then what we picked by hand), for vc-vanatrust to
+-- keep out of the trusts' pool.
+mods.provide("player_sets", function()
+  local out = {}
+  for name, r in pairs(builder.state.built or {}) do
+    local set = {}
+    for slot, o in pairs(r.slots) do
+      local rec = o.pick and pick.item(o.pick.id)
+      if rec then set[slot] = rec.name end
+    end
+    out[name] = set
+  end
+  local job = builder.state.job
+  local saved = job and builder.H.storage().builder and builder.H.storage().builder.jobs[job] or {}
+  for name, picks in pairs(saved) do
+    out[name] = out[name] or {}
+    for slot, slot_name in pairs(pick.SLOT_NAMES) do
+      local h = picks[slot_name]
+      if h and h.name then out[name][slot] = h.name end
+    end
+  end
+  return out
+end)
+
 timer.after(0, function() builder.worker() end)
 
 local function file_loaded()
@@ -63,18 +85,22 @@ events.on("frame", function()
   core.decode_augments()
   if not started and main_job() and main_job() ~= 0 then start() end
 end)
+local refresh_due = 0
+
 timer.every(0.4, function()
+  if refresh_due > 0 and clock() >= refresh_due then
+    refresh_due = 0
+    builder.refresh()
+  end
   core.retry()
   lac.tick()
-  trusts.tick()
   if not file_loaded() then builder.tick() end
 end)
 timer.every(3.0, function() builder.refresh() end)
 timer.every(0.5, function()
-  builder_window.redraw()
-  trust_window.redraw()
+  if ui.is_open(builder_window.WIN) then builder_window.redraw() end
 end)
-events.on("item_change", function() builder.refresh() end)
+events.on("item_change", function() refresh_due = clock() + 0.75 end)
 events.on("settings_changed", function(key)
   if key == "grid_scale" then builder_window.redraw() end
 end)

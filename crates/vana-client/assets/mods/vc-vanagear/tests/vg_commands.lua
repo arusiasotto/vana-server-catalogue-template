@@ -7,8 +7,6 @@ settings = { get = function() return true end }
 
 local vg = require("src.vg")
 local run = require("src.build.run")
-local trusts = require("src.trusts")
-
 local said = {}
 local add = chat.add
 chat.add = function(t) said[#said + 1] = t end
@@ -56,13 +54,7 @@ assert(cmd("pet"):find("tp") and modes.pet == nil, "no word is tp")
 assert(cmd("lock", "nonsense"):find("Usage"))
 assert(cmd("weapon", "main"):find("Usage") and cmd("why", "nothing"):find("Usage"))
 
--- /vg trusts goes to the trust gear: off stops sending, on starts it, a word it does not know says so.
-local off = {}
-cmd("trusts", "off")
-assert(said[1]:find("off") and trusts.H.enabled() == false, said[1])
-cmd("trusts", "on")
-assert(trusts.H.enabled() == true)
-assert(cmd("trusts"):find("on"), "the trust list starts with its state")
+assert(cmd("trusts"):find("vanatrust"), "/vg trusts points to vanatrust")
 
 -- /gs: GearSwap's words as vanagear takes them.
 local function gs(...) said = {} vg.gs({ ... }, ctx) return said[1] or "" end

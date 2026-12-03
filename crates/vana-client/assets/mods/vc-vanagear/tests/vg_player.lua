@@ -40,13 +40,17 @@ res = setmetatable({
   job = function(id) return ({ "WAR", "MNK", "WHM" })[id] end,
 }, { __index = function() return function() return nil end end })
 storage = { character = { builder = { jobs = {}, modes = {} } } }
-settings = { get = function(k) if k == "cap" then return "Auto" end return true end }
+settings = { get = function(k)
+  if k == "cap" then return "Auto" end
+  if k == "build" then return "auto" end
+  return true
+end }
 
 local run = require("src.build.run")
 run.RANGES = { { 1, 2 } }
 local function settle()
   run.refresh()
-  for _ = 1, 400 do run.frame() end
+  run.pump_idle()
 end
 settle()
 
