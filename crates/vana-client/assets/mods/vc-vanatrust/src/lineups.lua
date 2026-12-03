@@ -172,9 +172,43 @@ end
 function M.lineup_names()
   local s = sets()
   local out = {}
-  for k in pairs(s) do out[#out + 1] = k end
+  for k in pairs(s) do
+    if k ~= "_lead" then out[#out + 1] = k end
+  end
   table.sort(out)
   return out
+end
+
+function M.same_spell(a, b)
+  if not a or not b or a == "" or b == "" then return false end
+  return key(a) == key(b)
+end
+
+function M.get_lead(lineup_name)
+  if not lineup_name or lineup_name == "" then return nil end
+  local leads = sets()._lead
+  return leads and leads[key(lineup_name)] or nil
+end
+
+function M.set_lead(lineup_name, spell)
+  if not lineup_name or lineup_name == "" then return end
+  local s = sets()
+  s._lead = s._lead or {}
+  local k = key(lineup_name)
+  if spell and spell ~= "" then
+    s._lead[k] = spell
+  else
+    s._lead[k] = nil
+  end
+  storage.save()
+end
+
+-- Name for !trustlead (spell text without "(UC)" and similar).
+function M.lead_server_name(spell)
+  if not spell or spell == "" then return nil end
+  local n = spell:gsub("%s*%b()", ""):gsub("%s+[IVX]+$", "")
+  n = n:gsub("^Summon:%s*", ""):gsub("^Trust:%s*", "")
+  return n:match("^%s*(.-)%s*$")
 end
 
 function M.get_lineup(name)
@@ -196,14 +230,16 @@ end
 
 function M.delete_lineup(name)
   if not name or name == "" then return false end
-  sets()[name:lower()] = nil
+  local k = name:lower()
+  sets()[k] = nil
+  M.set_lead(name, nil)
   storage.save()
   return true
 end
 
 function M.busy() return busy end
 
-function M.call(names, say)
+function M.call(names, say, opts)
   if busy then
     if say then say("still calling the last lineup") end
     return false
@@ -229,6 +265,11 @@ function M.call(names, say)
   end)
   busy = false
   if not ok then error(err, 0) end
+  local lead = opts and opts.lead
+  if lead and lead ~= "" then
+    local who = M.lead_server_name(lead)
+    if who then commands.run("/say !trustlead " .. who) end
+  end
   return true
 end
 

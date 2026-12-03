@@ -475,6 +475,12 @@
           "size": 4242
         },
         {
+          "path": "src/vg.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/src/vg.lua",
+          "sha256": "624f59932b7e24a665bd8c159fffcedddd645997042e54946fd035ac76f3ac7a",
+          "size": 10877
+        },
+        {
           "path": "src/vg/actions.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/src/vg/actions.lua",
           "sha256": "118e06fd26489da1ba2948f404267aa375dae5c3c133458057d9d438f7b8da4d",
@@ -527,14 +533,9 @@
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/src/vg/wsguide.lua",
           "sha256": "dda4b89b7853b4c50b7b3266f25dc4be64d2b669cf73cd1dc1c7cd205cc19284",
           "size": 3259
-        },
-        {
-          "path": "src/vg.lua",
-          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/src/vg.lua",
-          "sha256": "624f59932b7e24a665bd8c159fffcedddd645997042e54946fd035ac76f3ac7a",
-          "size": 10877
         }
       ],
+      "homepage": "https://github.com/arusiasotto/vana-client",
       "commands": {
         "gs": {
           "help": "vanagear's GearSwap commands: /gs c <word> is /vg <word>, /gs equip <set> wears a set.",
@@ -638,14 +639,13 @@
             }
           ]
         }
-      },
-      "homepage": "https://github.com/arusiasotto/vana-client"
+      }
     },
     {
       "id": "vc-vanatrust",
       "name": "vc-vanatrust",
       "kind": "lua",
-      "version": "0.1.1",
+      "version": "0.1.5",
       "authors": [
         "Arusia"
       ],
@@ -864,14 +864,14 @@
         {
           "path": "init.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanatrust/init.lua",
-          "sha256": "af8ebd94f2d45923d7a08d573880cb492745afa85d98c4ff5bb7b11543cac97d",
-          "size": 2290
+          "sha256": "56ce933f695e1e6c3f847f0b23de99140d1ad5c2fecc60ddcd91e71dce729826",
+          "size": 2700
         },
         {
           "path": "mod.toml",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanatrust/mod.toml",
-          "sha256": "2f98a70db604134488def244366010a6b299606116bbdf2223a28e08fdbec1eb",
-          "size": 2045
+          "sha256": "e82ecfb85586b6c642124e0c6c56e91b9ee3c931ae7f3a43e2e1cac484b1e06a",
+          "size": 2574
         },
         {
           "path": "src/bags.lua",
@@ -910,6 +910,12 @@
           "size": 1850
         },
         {
+          "path": "src/control.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanatrust/src/control.lua",
+          "sha256": "d114c8920ba919837d6c839bf90cdb700a2d16a0a7a18e8541ec97be85502480",
+          "size": 3467
+        },
+        {
           "path": "src/engine.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanatrust/src/engine.lua",
           "sha256": "53d2c72b972996eb9fa31853f4e212f4962bf618b6724c76ee262b6c1bdeaf6c",
@@ -924,8 +930,8 @@
         {
           "path": "src/lineups.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanatrust/src/lineups.lua",
-          "sha256": "c412148921e927bdd25fdcb6ed5532d10e172357cfc98d4a8c7a0f374c33cf75",
-          "size": 5996
+          "sha256": "7c9563dde5737da364b81aba10ea361326d2402f1569dc665e7e0b9350a1323d",
+          "size": 7130
         },
         {
           "path": "src/party.lua",
@@ -936,14 +942,14 @@
         {
           "path": "src/trust_window.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanatrust/src/trust_window.lua",
-          "sha256": "2f3e3a798ef6f08728f0ae1b5591f35cddd3c3033057f73d5544d458c575be47",
-          "size": 16779
+          "sha256": "8c019bcd7ab0ecfdac7eac366ce4b50962ec451c0e284688b6b45cf3562197f5",
+          "size": 21252
         },
         {
           "path": "src/trusts.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanatrust/src/trusts.lua",
-          "sha256": "01aa83ec7d63652a7c58a027e87368f5dc4a65d190e8a586b8066b30fcee15c0",
-          "size": 13032
+          "sha256": "f1228c05e3be0ffd11fe69468dfdff351d3f08fc53e1a586809970d9e65b96bd",
+          "size": 13208
         },
         {
           "path": "src/vg/data.lua",
@@ -988,6 +994,7 @@
           "size": 3259
         }
       ],
+      "homepage": "https://github.com/arusiasotto/vana-client",
       "commands": {
         "vanatrust": {
           "help": "Trust gear on Vanadreams: builds sets for party trusts and sends them to the server.",
@@ -1048,9 +1055,28 @@
               "help": "Lists commands and each trust's status."
             }
           ]
+        },
+        "pull": {
+          "help": "Vanadreams: shortcut for !trustaggro (low, farm, high, nm).",
+          "args": "<mode>"
+        },
+        "defend": {
+          "help": "Vanadreams: shortcut for !trustaggro defend me|p2|p3|p4.",
+          "args": "<who>"
+        },
+        "trustengage": {
+          "help": "Vanadreams: shortcut for !trustengage [on|off].",
+          "args": "[on|off]"
+        },
+        "trustlead": {
+          "help": "Vanadreams: shortcut for !trustlead <trust name|first>.",
+          "args": "<name|first>"
+        },
+        "alliance": {
+          "help": "Vanadreams: shortcut for !alliance <player> or off (party leader).",
+          "args": "<player|off>"
         }
-      },
-      "homepage": "https://github.com/arusiasotto/vana-client"
+      }
     }
   ]
 }

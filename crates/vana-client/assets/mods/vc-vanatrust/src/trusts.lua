@@ -2,6 +2,7 @@
 
 local bridge = require("src.bridge")
 local party = require("src.party")
+local control = require("src.control")
 
 local M = {}
 
@@ -310,8 +311,10 @@ local function status_summary()
 end
 
 function M.help()
-  say("commands:")
+  say("gear:")
   for _, l in ipairs(M.LINES) do chat.add("Trust gear: " .. l[1] .. "  " .. l[2]) end
+  chat.add("Trust control (Vanadreams server !commands):")
+  for _, l in ipairs(control.LINES) do chat.add("  " .. l[1] .. "  " .. l[2]) end
   status_summary()
 end
 

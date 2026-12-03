@@ -2,6 +2,7 @@
 -- are kept out of the trusts' pool).
 
 local trusts = require("src.trusts")
+local control = require("src.control")
 local trust_window = require("src.trust_window")
 local lineups = require("src.lineups")
 local bridge = require("src.bridge")
@@ -70,3 +71,8 @@ end)
 
 commands.register("vanatrust", function(...) trusts.command({ ... }) end)
 commands.register("vt", function(...) trusts.command({ ... }) end)
+commands.register("pull", function(...) control.pull({ ... }) end)
+commands.register("defend", function(...) control.defend({ ... }) end)
+commands.register("trustengage", function(...) control.trustengage({ ... }) end)
+commands.register("trustlead", function(...) control.trustlead({ ... }) end)
+commands.register("alliance", function(...) control.alliance({ ... }) end)
