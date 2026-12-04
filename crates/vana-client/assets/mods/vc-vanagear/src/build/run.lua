@@ -55,7 +55,7 @@ M.H = {
 
 -- Equipment item ids (armour and weapons).
 M.RANGES = { { 0x2800, 0x3FFF }, { 0x4000, 0x59FF }, { 0x5A00, 0x6FFF } }
-M.SLICE = 600
+M.SLICE = 250
 
 local state = {
   index = {}, next_id = nil, range = 1, ready = false,
@@ -69,6 +69,12 @@ local state = {
 M.state = state
 
 local first_prompted = {}
+
+local frame_pace = function() end
+
+function M.set_frame_pace(fn)
+  frame_pace = fn or function() end
+end
 
 
 local function saved()
@@ -103,7 +109,7 @@ local function persist_cache()
 end
 
 local function try_load_cache()
-  if not state.job or not state.cands_ready then return false end
+  if not state.job or not state.owned_sig or state.owned_sig == "" then return false end
   local sets = cache.read_job(state)
   if not sets then return false end
   state.built = cache.import(sets, state.level)
@@ -116,10 +122,36 @@ local function try_load_cache()
 end
 
 function M.cache_status()
-  if not state.job or not state.cands_ready then return "warming" end
+  if not state.job then return "warming" end
   if state.cache_key == gear_cache_key() and next(state.built or {}) then return "loaded" end
-  if cache.has_job(state) then return "file" end
+  if state.owned_sig and cache.has_job(state) then return "file" end
+  if not state.cands_ready then return "warming" end
   return "none"
+end
+
+-- While the item index or slot candidates are building: a line for //vg (nil when ready to build sets).
+function M.warmup_status()
+  if not M.H.on() then return "Vanagear builder is off (Extras: Gear Swapping / Set Builder)." end
+  if not state.ready then
+    local total, done = 0, 0
+    for i, r in ipairs(M.RANGES) do
+      total = total + (r[2] - r[1] + 1)
+      if i < state.range then
+        done = done + (r[2] - r[1] + 1)
+      elseif i == state.range then
+        local from = state.next_id or r[1]
+        done = done + math.max(0, from - r[1])
+      end
+    end
+    local pct = total > 0 and math.floor(done / total * 100 + 0.5) or 0
+    return ("Reading the item list… %d%%"):format(pct)
+  end
+  if not state.cands_ready and state.job then
+    local slot = (state.cands_slot or 0) + 1
+    local phase = state.cands_phase == "level" and "your level" or "level cap"
+    return ("Matching gear to slots (%s): %d / 16…"):format(phase, slot)
+  end
+  return nil
 end
 
 function M.maybe_first_build_prompt()
@@ -154,12 +186,17 @@ local function finish_build_if_done()
   if not state.ready then return end
   local n = 0
   for _ in pairs(t.done) do n = n + 1 end
-  if t.total <= 0 or n < t.total then return end
+  if t.total <= 0 then return end
+  if n < t.total and (#state.queue > 0 or state.queue_fill or state.build_all) then return end
   t.active = false
   persist_cache()
   if not t.announced then
     t.announced = true
-    chat.add(string.format("vanagear: finished building %d sets for %s (saved).", t.total, state.job or "?"))
+    if n >= t.total then
+      chat.add(string.format("vanagear: finished building %d sets for %s (saved).", t.total, state.job or "?"))
+    else
+      chat.add(string.format("vanagear: built %d of %d sets for %s (saved).", n, t.total, state.job or "?"))
+    end
   end
 end
 
@@ -179,21 +216,29 @@ local ALL_BAGS = { 0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 }
 local EQUIP = {}
 for _, b in ipairs(core.EQUIP_BAGS) do EQUIP[b] = true end
 
+-- First 12 extdata bytes as hex (UTF-8 safe for built_sets.json; ignores enchant timers in later bytes).
+local function extdata_sig_hex(extdata)
+  if type(extdata) ~= "string" or #extdata == 0 then return "" end
+  local out, n = {}, math.min(12, #extdata)
+  for i = 1, n do out[i] = string.format("%02x", extdata:byte(i)) end
+  return table.concat(out)
+end
+
 -- Every piece in the equippable bags, and the others' too (to say where a piece is kept).
 local function scan()
   local owned, elsewhere, sig = {}, {}, {}
   for _, bag in ipairs(ALL_BAGS) do
     for _, it in ipairs(M.H.items(bag) or {}) do
+      frame_pace()
       local rec = it.id and it.id > 0 and pick.item(it.id)
       if rec and rec.slots and rec.slots ~= 0 then
         core.want_augments(it.extdata, it.id)
         local entry = { id = it.id, name = rec.name, key = bag .. ":" .. it.slot, bag = bag, index = it.slot,
           augments = it.extdata and core.augments[it.extdata] or nil, extdata = it.extdata }
         if EQUIP[bag] then owned[#owned + 1] = entry else elsewhere[#elsewhere + 1] = entry end
-        -- The augments themselves, not whether they are decoded yet: an enchantment's timer changes the data when
-        -- the item is put on, and must not rebuild every set.
-        local aug = entry.augments and #entry.augments > 0 and ("a" .. table.concat(entry.augments, ";")) or ""
-        sig[#sig + 1] = entry.key .. "=" .. it.id .. aug
+        local ext = extdata_sig_hex(it.extdata)
+        if ext == "" then ext = "000000000000000000000000" end
+        sig[#sig + 1] = entry.key .. "=" .. it.id .. "/" .. ext
       end
     end
   end
@@ -217,6 +262,18 @@ end
 
 -- A set by name: vanagear's plan entry when the engine is on, else a catalogue set / "WS:<id>".
 local ctx
+local sets_list_cache = { job = nil, key = nil, list = nil, by = nil }
+
+-- plan.For lookup by set name (filled in the worker by plan_step; never runs plan.For from the UI).
+function M.plan_entries()
+  return sets_list_cache.by
+end
+
+function M.plan_entry(name)
+  local by = sets_list_cache.by
+  return by and by[name]
+end
+
 function M.set_def(name)
   if M.H.engine() and state.job then
     local d = engine.def(name, ctx())
@@ -233,8 +290,6 @@ function M.set_def(name)
   return sets.SETS[name]
 end
 
-local sets_list_cache = { job = nil, key = nil, list = nil }
-
 local function catalogue_sets_key(job)
   local modes = M.modes()
   local bits = {}
@@ -248,7 +303,7 @@ local function catalogue_sets_key(job)
 end
 
 local function clear_sets_list_cache()
-  sets_list_cache.job, sets_list_cache.key, sets_list_cache.list = nil, nil, nil
+  sets_list_cache.job, sets_list_cache.key, sets_list_cache.list, sets_list_cache.by = nil, nil, nil, nil
 end
 
 -- The job's sets in the window's order: vanagear's plan.For for the job, subjob and weapons you have right now.
@@ -345,6 +400,7 @@ local function index_step()
   for id = from, to do ids[#ids + 1] = id end
   pick.index_add(state.index, ids)
   for _, id in ipairs(ids) do
+    pick.pace()
     local rec = pick.item(id)
     if rec and rec.name and rec.name ~= "" and rec.slots and rec.slots ~= 0 then
       state.names[rec.name] = state.names[rec.name] or {}
@@ -364,15 +420,15 @@ end
 local function reset_candidates()
   state.at_cap, state.at_level = {}, {}
   state.cands_ready, state.cands_phase, state.cands_slot = false, "cap", 0
-  pick.clear_caches()
 end
 
-function M.rebuild()
+function M.rebuild(paced_bags)
+  M.refresh_bags(paced_bags)
   state.queue, state.fresh = {}, {}
   state.want_cache = false
   clear_sets_list_cache()
   engine.forget()
-  pick.clear_caches()
+  pick.clear_stats_cache()
   state.built, state.built_job, state.cache_key = {}, state.job, nil
   state.built_job = state.job
   if not state.job then return end
@@ -391,22 +447,46 @@ function M.want_first(name)
   table.insert(state.queue, 1, name)
 end
 
--- Job, level and bags. Load save per job until gear (owned_sig) changes; rebuild only when you ask.
-function M.refresh()
+-- Job and level only (no bag scan). Bags are read when you open //vg or start Rebuild.
+function M.refresh_light()
   if not M.H.on() then return end
   local p = M.H.player()
   if not p or not p.main_job or p.main_job == 0 then return end
   local job = M.H.job(p.main_job)
+  local sub = p.sub_job or 0
+  local job_changed = job ~= state.job
+  local sub_changed = sub ~= (state.sub or 0)
+  local level_changed = p.main_level ~= state.level or sub_changed
+  if not job_changed and not level_changed then return end
+  if job_changed or level_changed then reset_candidates() end
+  state.job, state.level, state.sub = job, p.main_level, sub
+  if job_changed or sub_changed then
+    state.built, state.built_job, state.cache_key = {}, state.job, nil
+    state.queue, state.queue_fill = {}, false
+    state.want_cache = true
+  else
+    bump_built_level()
+    if state.owned_sig and state.cache_key ~= gear_cache_key() then
+      state.want_cache = true
+    end
+  end
+end
+
+local function apply_bag_scan()
+  if not M.H.on() then return end
+  local p = M.H.player()
+  if not p or not p.main_job or p.main_job == 0 then return end
+  local job = M.H.job(p.main_job)
+  local sub = p.sub_job or 0
   local owned, elsewhere, sig = scan()
   state.elsewhere = elsewhere
-  local sub = p.sub_job or 0
   local dual = dual_wield()
   local job_changed = job ~= state.job
   local sub_changed = sub ~= (state.sub or 0)
   local gear_changed = sig ~= state.owned_sig or dual ~= state.dual
   local level_changed = p.main_level ~= state.level or sub_changed
   if job_changed or gear_changed or level_changed then
-    if job_changed or gear_changed or level_changed then reset_candidates() end
+    reset_candidates()
     state.job, state.level, state.sub, state.owned, state.owned_sig, state.dual =
       job, p.main_level, sub, owned, sig, dual
     if gear_changed or job_changed or sub_changed then
@@ -422,16 +502,45 @@ function M.refresh()
   end
 end
 
+-- Every bag: for //vg and Rebuild. Yields so it stays inside the time budget (default: paced).
+function M.refresh_bags(paced)
+  local t0 = clock()
+  M.set_frame_pace(function()
+    if paced == false then return end
+    if clock() - t0 > 0.0015 then
+      if pcall(sleep_frames, 1) then
+        t0 = clock()
+      end
+    end
+  end)
+  apply_bag_scan()
+  M.set_frame_pace()
+end
+
+function M.refresh(opts)
+  if opts and opts.bags then
+    M.refresh_bags(opts.paced)
+  else
+    M.refresh_light()
+  end
+end
+
 local function plan_step()
-  if not state.plan_refresh or not state.job or not M.H.engine() then return false end
+  if not state.plan_refresh or not state.job then return false end
+  if not M.H.engine() then
+    state.plan_refresh = nil
+    return false
+  end
   local c = ctx()
   local key = engine.plan_key(c)
   if sets_list_cache.job == state.job and sets_list_cache.key == key and sets_list_cache.list then
     state.plan_refresh = nil
     return false
   end
-  local list = engine.names(c)
-  sets_list_cache.job, sets_list_cache.key, sets_list_cache.list = state.job, key, list
+  local plan_list, by = engine.plan(c)
+  local list = {}
+  for _, o in ipairs(plan_list) do list[#list + 1] = o.Name end
+  sets_list_cache.job, sets_list_cache.key, sets_list_cache.list, sets_list_cache.by = state.job, key, list, by
   state.plan_refresh = nil
   return true
 end
@@ -465,7 +574,13 @@ local function candidates_step()
   end
   if slot >= 15 then
     if phase == "cap" then
-      state.cands_phase, state.cands_slot = "level", 0
+      if state.level >= M.cap() then
+        state.at_level = state.at_cap
+        state.cands_ready, state.cands_phase, state.cands_slot = true, nil, nil
+        if state.built_job ~= state.job then state.built, state.built_job = {}, state.job end
+      else
+        state.cands_phase, state.cands_slot = "level", 0
+      end
     else
       state.cands_ready, state.cands_phase, state.cands_slot = true, nil, nil
       if state.built_job ~= state.job then state.built, state.built_job = {}, state.job end
@@ -487,10 +602,15 @@ function M.step()
   end
   if not state.job then return false end
   if not state.cands_ready and candidates_step() then return true end
-  if state.want_cache and state.cands_ready then
-    if M.H.engine() and state.plan_refresh then plan_step() end
-    try_load_cache()
-    state.want_cache = false
+  if state.want_cache then
+    if try_load_cache() then
+      state.want_cache = false
+    elseif state.owned_sig and state.owned_sig ~= "" then
+      local saved = cache.saved_sig(state.job)
+      if not saved or not cache.sigs_match(state.owned_sig, saved) then
+        state.want_cache = false
+      end
+    end
   end
   if plan_step() then return true end
   if queue_fill_step() then return true end
@@ -507,12 +627,20 @@ function M.step()
 end
 M.frame = M.step
 
+local function worker_queue_idle()
+  return state.cands_ready and not state.queue_fill and not state.build_all and not state.plan_refresh
+    and #state.queue == 0 and not state.current_build
+end
+
 -- Steps until the worker queue is idle, or limit (tests).
 function M.pump_idle(limit)
   limit = limit or 10000
   for _ = 1, limit do
     M.step()
-    if state.cands_ready and not state.queue_fill and not state.plan_refresh and #state.queue == 0 then return end
+    if worker_queue_idle() then
+      finish_build_if_done()
+      return
+    end
   end
 end
 
@@ -654,20 +782,33 @@ local function keep_usable(pieces)
   end
 end
 
--- Returns how many slots it changed.
+-- Returns how many slots it changed, and slots resolve could not find.
 local function wear(pieces, style)
   if pieces[3] and keep_ammo() then pieces[3] = nil end
   -- A locked slot (/vg lock) is left as it is.
   for slot in pairs(M.locks()) do pieces[slot] = nil end
   keep_usable(pieces)
-  local list = core.resolve(wants(pieces), { log_names = false })
+  local list, left = core.resolve(wants(pieces), { log_names = false })
   core.send(core.packets(list, style or "auto", 8))
-  return #list
+  return #list, left
 end
 
 -- Wears a set now (the window's Wear Now).
 function M.wear_set(name)
-  wear(M.pieces(name), "set")
+  local pieces = M.pieces(name)
+  if not next(wants(pieces)) then
+    chat.add(("vanagear: %s has no built gear yet — Rebuild first."):format(name or "?"))
+    return 0
+  end
+  local n, left = wear(pieces, "auto")
+  if n == 0 then
+    if left and next(left) then
+      chat.add(("vanagear: could not find pieces for %s in your bags (check wardrobes)."):format(name or "?"))
+    else
+      chat.add(("vanagear: %s is already what you are wearing."):format(name or "?"))
+    end
+  end
+  return n
 end
 
 -- Auto idle: regen below 60% HP and refresh below 70% MP, held until 80% / 90% (not flapping at the edge).
@@ -1024,6 +1165,7 @@ end
 local last_sig
 function M.tick()
   if not M.loaded() or clock() < busy_until then return end
+  if #state.queue > 0 or state.queue_fill or state.build_all or state.current_build then return end
   local name = M.default_set()
   -- Not while it is being built: half a set would be worn, then the whole one.
   if not state.built[name] then
