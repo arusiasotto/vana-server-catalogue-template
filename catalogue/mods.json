@@ -153,6 +153,139 @@
       }
     },
     {
+      "id": "team-mate",
+      "name": "Team-mate",
+      "kind": "lua",
+      "version": "1.1.3",
+      "authors": [
+        "Arusia"
+      ],
+      "description": "Follows a character in another window and, while started, raises, wakes, removes ailments, cures and keeps the buffs you name. Warps by Home Point, Survival Guide or Waypoint in this window or the others, including a trip you take yourself.",
+      "homepage": "https://github.com/arusiasotto/vana-server-catalogue-template",
+      "files": [
+        {
+          "path": "init.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/team-mate/init.lua",
+          "sha256": "efe111ed189feb35ec841d0f45725d58880092604d97811a80cf4d149971283d",
+          "size": 12456
+        },
+        {
+          "path": "mod.toml",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/team-mate/mod.toml",
+          "sha256": "8bcca2b2885c7064de597dc6860bf9663955c0a10fce0f2186d27494fe5f3073",
+          "size": 3701
+        },
+        {
+          "path": "src/places.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/team-mate/src/places.lua",
+          "sha256": "dd18461ffa778e0850486509fa7e069ac2df63e06862524bc73201c246707a52",
+          "size": 5017
+        },
+        {
+          "path": "src/warp.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/team-mate/src/warp.lua",
+          "sha256": "e31101a1f01d6f1699ad9b104bf3c81ca590c4a3b3e0ac21865f47f7b92a7d95",
+          "size": 19227
+        },
+        {
+          "path": "tests/cast.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/team-mate/tests/cast.lua",
+          "sha256": "cc18717aec623a75c09281924e7f24110a136161755200525217ded3aaff2593",
+          "size": 3313
+        },
+        {
+          "path": "tests/follow.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/team-mate/tests/follow.lua",
+          "sha256": "3e1a2375968dd2a0ba6a12881e11096ef9afca4e40bc928495b36b43b043d8f7",
+          "size": 5280
+        },
+        {
+          "path": "tests/warp.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/team-mate/tests/warp.lua",
+          "sha256": "636355ecdf3795b93e62fb3f8846caf17322d79047693bc20e62c3e08802b2dd",
+          "size": 6266
+        }
+      ],
+      "commands": {
+        "tm": {
+          "help": "Follows a party or alliance member, including one whose window is on this machine, and warps with them.",
+          "args": "follow [name | me | on | off]",
+          "forms": [
+            {
+              "args": "start [name | all]",
+              "help": "Turns automation on in this window, in one other window, or in every window."
+            },
+            {
+              "args": "stop [name | all]",
+              "help": "Turns automation off in this window, in one other window, or in every window."
+            },
+            {
+              "args": "rest [on | off]",
+              "help": "Rests when MP is low. Only acts while automation is on."
+            },
+            {
+              "args": "buff <spell> <me | p1 | name | off>",
+              "help": "Keeps a learned spell on someone until you turn that buff off."
+            },
+            {
+              "args": "target",
+              "help": "Gives your current target to the other windows on this machine."
+            },
+            {
+              "args": "warp [hp | sg | wp] <zone> [number or place]",
+              "help": "Warps by Home Point, Survival Guide or Waypoint.",
+              "params": [
+                {
+                  "name": "hp",
+                  "type": "enum",
+                  "options": [
+                    "hp",
+                    "sg",
+                    "wp"
+                  ]
+                },
+                {
+                  "name": "zone",
+                  "type": "zone"
+                }
+              ]
+            },
+            {
+              "args": "warp home",
+              "help": "Warps home with the Warp spell or a warp item."
+            },
+            {
+              "args": "warp dim <holla | dem | mea>",
+              "help": "Uses a Dimensional Ring.",
+              "params": [
+                {
+                  "name": "holla",
+                  "type": "enum",
+                  "options": [
+                    "holla",
+                    "dem",
+                    "mea"
+                  ]
+                }
+              ]
+            },
+            {
+              "args": "warp <all | others | name> [hp | sg | wp] <zone> [number or place]",
+              "help": "The same warp in your other windows on this machine, each a moment apart."
+            },
+            {
+              "args": "warp <all | others | name> home",
+              "help": "Warps those windows home too."
+            },
+            {
+              "args": "warp <all | others | name> dim <holla | dem | mea>",
+              "help": "Uses a Dimensional Ring in those windows too."
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "vc-vanagear",
       "name": "vc-vanagear",
       "kind": "lua",
