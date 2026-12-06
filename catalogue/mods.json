@@ -2,49 +2,6 @@
   "format": 1,
   "mods": [
     {
-      "id": "touch-controls",
-      "name": "Touch Controls",
-      "kind": "lua",
-      "version": "1.6.0",
-      "authors": [
-        "Arusia"
-      ],
-      "description": "Three edge touch panels \u2014 Move stick, Cam stick, and Accept/Cancel/Menu \u2014 each draggable along the screen edge with per-panel scale.",
-      "homepage": "https://github.com/arusiasotto/vana-server-catalogue-template",
-      "files": [
-        {
-          "path": "init.lua",
-          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/touch-controls/init.lua",
-          "sha256": "71d137c1ae4755f590ab636afffa06d667c33a20d89ccdced27280345afe4794",
-          "size": 6205
-        },
-        {
-          "path": "mod.toml",
-          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/touch-controls/mod.toml",
-          "sha256": "7a20c16acaf81551f827ca6d6925ad14c303203effda5e92721a361a352ae245",
-          "size": 1714
-        },
-        {
-          "path": "src/keys.lua",
-          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/touch-controls/src/keys.lua",
-          "sha256": "821a028df34250cca4208b75e5d206ce06a2688e09e9826349c46f39bd4ed00c",
-          "size": 1417
-        },
-        {
-          "path": "src/panel.lua",
-          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/touch-controls/src/panel.lua",
-          "sha256": "409c1116070096514a66ef9ea04a7203562fa59e16ea9741a4553693c85582cb",
-          "size": 3849
-        },
-        {
-          "path": "tests/init_loads.lua",
-          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/touch-controls/tests/init_loads.lua",
-          "sha256": "7ecc75d22d3f5afdad44ab4a6e8810fe773e77d1bef9eaa604b8376b9ea618fa",
-          "size": 344
-        }
-      ]
-    },
-    {
       "id": "command-script",
       "name": "Command Script",
       "kind": "lua",
@@ -151,6 +108,175 @@
           ]
         }
       }
+    },
+    {
+      "id": "mobile-ui",
+      "name": "Mobile UI",
+      "kind": "lua",
+      "version": "0.1.31",
+      "authors": [
+        "Arusia"
+      ],
+      "description": "Modular HUD in an XIV-like look for mobile and overlay play. Each module hides the stock panel it replaces. Visual style only — not a port of the xiv-ui mod's behaviour.",
+      "homepage": "https://github.com/arusiasotto/vana-client/tree/feat/mobile-ui-party",
+      "files": [
+        {
+          "path": "data/status_duration.tsv",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/data/status_duration.tsv",
+          "sha256": "6e428e0e611a1ed3fa4e7032423897fd2cbd1ed117bfabac4d0cb376e5ee8c4b",
+          "size": 2764
+        },
+        {
+          "path": "init.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/init.lua",
+          "sha256": "940d2879eee2a2d05a9cc40b4ea2763bb9622b99d42f0b94babda625c21b9edc",
+          "size": 956
+        },
+        {
+          "path": "mod.toml",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/mod.toml",
+          "sha256": "2a6f11bf4ecbf339c36b0012b74188bace2efa73258ecf2378cc4de00b7d5eb9",
+          "size": 3747
+        },
+        {
+          "path": "modules/bags/match.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/bags/match.lua",
+          "sha256": "510ba9f26312960bd987c9b6682b426fc49064a561b3a8ac4d1d2d0488ae1abb",
+          "size": 447
+        },
+        {
+          "path": "modules/bags/organize.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/bags/organize.lua",
+          "sha256": "955470438477e456b40a6e4cb497a9966c5481883db28284edad92f87bac8492",
+          "size": 18710
+        },
+        {
+          "path": "modules/bags/style.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/bags/style.lua",
+          "sha256": "128cb9385e71e109b7b60070365696f6ccb7898a823c89f3d9bdda1095bff4ad",
+          "size": 447
+        },
+        {
+          "path": "modules/bags.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/bags.lua",
+          "sha256": "7c4cc1626054bbf9ef068fd6792401e57df85c893a2450829e2d64c8e7026f5d",
+          "size": 19952
+        },
+        {
+          "path": "modules/dock/opts.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/dock/opts.lua",
+          "sha256": "b2146a2200edcea8c973094c9ddb1bb2b5e68772a14c78b889f315d4233d94c0",
+          "size": 5810
+        },
+        {
+          "path": "modules/dock/scan.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/dock/scan.lua",
+          "sha256": "ce23dbbe3eb3347d3da2d4e388373b60e3dfb3c721c73c878d3cdcfa931bf2d9",
+          "size": 1079
+        },
+        {
+          "path": "modules/dock/style.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/dock/style.lua",
+          "sha256": "757d6505cca4ae55b72a577d2771377a1810f5b7a98ca795685215905bc8c721",
+          "size": 339
+        },
+        {
+          "path": "modules/dock/util.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/dock/util.lua",
+          "sha256": "32604722d6924966f48c5693e193dbbceab9e63015b76a77403952a33dbd3694",
+          "size": 304
+        },
+        {
+          "path": "modules/dock.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/dock.lua",
+          "sha256": "c944ff0a2f003ce1014de7567b6b6cc3d18aa7100f2857cd74dc536de9cd72ad",
+          "size": 10047
+        },
+        {
+          "path": "modules/frame.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/frame.lua",
+          "sha256": "daf3e9952bc96a8bd59e293da742cd755f73351b940383651cabd9235387f2ea",
+          "size": 390
+        },
+        {
+          "path": "modules/native_hide.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/native_hide.lua",
+          "sha256": "c437ec1314d62fce8c788e211ff8e8c50796e271bedfe237a40381b5777cadb3",
+          "size": 734
+        },
+        {
+          "path": "modules/notify.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/notify.lua",
+          "sha256": "8914ab960164d6259b180db177e67bca9ec9da4be4e4a3968511c3ba0450b37d",
+          "size": 4841
+        },
+        {
+          "path": "modules/party/status.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/party/status.lua",
+          "sha256": "57b09944991b24bbe5ba7f844b672daefb470bb08f1764fcb468a3ac335c3738",
+          "size": 6265
+        },
+        {
+          "path": "modules/party/style.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/party/style.lua",
+          "sha256": "b0f6edda57b81d7a9de0833f0f82c6bd5b9d2f19e26f0ca36698ea05a49e1d0f",
+          "size": 654
+        },
+        {
+          "path": "modules/party.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/party.lua",
+          "sha256": "a9e7f5a6b9fd844c7628e2959c6c342604be9ba548a2a054c8b85ee23801bf69",
+          "size": 21551
+        },
+        {
+          "path": "modules/status_packets.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/status_packets.lua",
+          "sha256": "b0368a16ae70a63a75885149c4ce8401720af8fc42a933e60cc71b0b8df3188d",
+          "size": 927
+        },
+        {
+          "path": "modules/targets/combat.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/targets/combat.lua",
+          "sha256": "70dbc4a2c42562db09d138d19e42fff9640755347ebb7a25311f3c7d984d38f1",
+          "size": 2380
+        },
+        {
+          "path": "modules/targets/debuffs.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/targets/debuffs.lua",
+          "sha256": "1442e109833f9fa4ba76174350b9bbc5ed7a1897e8b5d63b946f18ad27b5f44c",
+          "size": 2558
+        },
+        {
+          "path": "modules/targets/duration.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/targets/duration.lua",
+          "sha256": "e66c5c3937f880bd8d75ff424477adfe43a9bc74f4094fa8debd208ea5086a77",
+          "size": 569
+        },
+        {
+          "path": "modules/targets/style.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/targets/style.lua",
+          "sha256": "f06e947008064105ae2b52b3ba87df1f4e695c2acbd9ca4efd9080e5e4d4149d",
+          "size": 721
+        },
+        {
+          "path": "modules/targets.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/targets.lua",
+          "sha256": "5e37ae06745e88d86df7c371e88d93c144dd04a7c56762fe21356942f5ef61b1",
+          "size": 12167
+        },
+        {
+          "path": "modules/where/style.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/where/style.lua",
+          "sha256": "2ba5a79225fd3c9276b66e8517aeaaa086fae0b0cbdbc312d96ed1cb956fd80b",
+          "size": 296
+        },
+        {
+          "path": "modules/where.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/where.lua",
+          "sha256": "ba77459e803c3db984a3161f7acec3705cbddb49fb2b811b18610b2a186d11fa",
+          "size": 5784
+        }
+      ]
     },
     {
       "id": "team-mate",
@@ -284,6 +410,49 @@
           ]
         }
       }
+    },
+    {
+      "id": "touch-controls",
+      "name": "Touch Controls",
+      "kind": "lua",
+      "version": "1.6.0",
+      "authors": [
+        "Arusia"
+      ],
+      "description": "Three edge touch panels — Move stick, Cam stick, and Accept/Cancel/Menu — each draggable along the screen edge with per-panel scale.",
+      "homepage": "https://github.com/arusiasotto/vana-server-catalogue-template",
+      "files": [
+        {
+          "path": "init.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/touch-controls/init.lua",
+          "sha256": "71d137c1ae4755f590ab636afffa06d667c33a20d89ccdced27280345afe4794",
+          "size": 6205
+        },
+        {
+          "path": "mod.toml",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/touch-controls/mod.toml",
+          "sha256": "7a20c16acaf81551f827ca6d6925ad14c303203effda5e92721a361a352ae245",
+          "size": 1714
+        },
+        {
+          "path": "src/keys.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/touch-controls/src/keys.lua",
+          "sha256": "821a028df34250cca4208b75e5d206ce06a2688e09e9826349c46f39bd4ed00c",
+          "size": 1417
+        },
+        {
+          "path": "src/panel.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/touch-controls/src/panel.lua",
+          "sha256": "409c1116070096514a66ef9ea04a7203562fa59e16ea9741a4553693c85582cb",
+          "size": 3849
+        },
+        {
+          "path": "tests/init_loads.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/touch-controls/tests/init_loads.lua",
+          "sha256": "7ecc75d22d3f5afdad44ab4a6e8810fe773e77d1bef9eaa604b8376b9ea618fa",
+          "size": 344
+        }
+      ]
     },
     {
       "id": "vc-vanagear",
