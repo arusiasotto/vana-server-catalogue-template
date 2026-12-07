@@ -117,7 +117,7 @@
       "authors": [
         "Arusia"
       ],
-      "description": "Modular HUD in an XIV-like look for mobile and overlay play. Each module hides the stock panel it replaces. Visual style only — not a port of the xiv-ui mod's behaviour.",
+      "description": "Modular HUD in an XIV-like look for mobile and overlay play. Each module hides the stock panel it replaces. Visual style only \u2014 not a port of the xiv-ui mod's behaviour.",
       "homepage": "https://github.com/arusiasotto/vana-client/tree/feat/mobile-ui-party",
       "files": [
         {
@@ -425,7 +425,7 @@
       "authors": [
         "Arusia"
       ],
-      "description": "Three edge touch panels — Move stick, Cam stick, and Accept/Cancel/Menu — each draggable along the screen edge with per-panel scale.",
+      "description": "Three edge touch panels \u2014 Move stick, Cam stick, and Accept/Cancel/Menu \u2014 each draggable along the screen edge with per-panel scale.",
       "homepage": "https://github.com/arusiasotto/vana-server-catalogue-template",
       "files": [
         {
@@ -464,7 +464,7 @@
       "id": "vc-vanagear",
       "name": "vc-vanagear",
       "kind": "lua",
-      "version": "0.1.17",
+      "version": "0.1.19",
       "authors": [
         "Arusia"
       ],
@@ -683,13 +683,13 @@
         {
           "path": "init.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/init.lua",
-          "sha256": "c56d57fb3cf645c17131254801ea763cf2f7fcdd91add953e74b17d8669e7662",
-          "size": 3693
+          "sha256": "159da14cce3081464b40971824c88ac7b4e1eb0402589ad93418520d9e129f5f",
+          "size": 4103
         },
         {
           "path": "mod.toml",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/mod.toml",
-          "sha256": "bd6cc715e32e2c67f2f8b67ddd5aebfc4f20ff602629f0732d09523097d070d7",
+          "sha256": "2bff58d49c79ff3687c6fedbdb3402416e4efe9afdb633762141e14e5a29be43",
           "size": 4449
         },
         {
@@ -707,7 +707,7 @@
         {
           "path": "src/build/cache.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/src/build/cache.lua",
-          "sha256": "97d327957d847b17c923eff4ffd0de31ce2ac404bcb2507e3b86740889c34bd8",
+          "sha256": "3d1772d09af794f29a261a35315e52ad29d3d6d620a3c07cee49c274ba36f217",
           "size": 3144
         },
         {
@@ -725,8 +725,8 @@
         {
           "path": "src/build/run.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/src/build/run.lua",
-          "sha256": "51ef0a713142c7d0562a85ac8f0fedfa5a9339e2a3319a3f9f8462fa0d4dbe48",
-          "size": 50696
+          "sha256": "39a9e7b6acc6a832ed8105242cf32496c77d7027f7f737441bf75c1a19f3a2b9",
+          "size": 50891
         },
         {
           "path": "src/build/server.lua",
@@ -749,8 +749,8 @@
         {
           "path": "src/build/window.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/src/build/window.lua",
-          "sha256": "85c20d55c7cbc86ba43609fd2d70cd42ae2fc3fb81f0ff598f3d5256e3f53531",
-          "size": 24606
+          "sha256": "bd719b74c0c6def1ba600c180c1345bde7af1a49ffdd0ead1c2c3470b2e4b1a7",
+          "size": 24769
         },
         {
           "path": "src/build/ws.lua",
@@ -767,8 +767,8 @@
         {
           "path": "src/core.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/src/core.lua",
-          "sha256": "88898bf08830e794d0d247bfbfe739c74c7a39e2eae9f8917fa89f53ba0d04b7",
-          "size": 14141
+          "sha256": "08adb457afc16ad24c55b6cb5bf1ccdb81947ee87a86856e651c86fe660c3b36",
+          "size": 15062
         },
         {
           "path": "src/equip_grid.lua",

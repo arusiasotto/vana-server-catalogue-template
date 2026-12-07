@@ -10,25 +10,35 @@ builder_window.install()
 
 -- Our sets as names (set name -> slot -> item name: what was built, then what we picked by hand), for vc-vanatrust to
 -- keep out of the trusts' pool.
+local player_sets_cache, player_sets_key
+
 mods.provide("player_sets", function()
+  local st = builder.state
+  local key = (st.owned_sig or "") .. "|" .. (st.job or "") .. "|" .. tostring(st.level or 0)
+  for name in pairs(st.built or {}) do key = key .. "|" .. name end
+  if key == player_sets_key and player_sets_cache then return player_sets_cache end
   local out = {}
-  for name, r in pairs(builder.state.built or {}) do
+  for name, r in pairs(st.built or {}) do
+    pick.pace()
     local set = {}
     for slot, o in pairs(r.slots) do
+      pick.pace()
       local rec = o.pick and pick.item(o.pick.id)
       if rec then set[slot] = rec.name end
     end
     out[name] = set
   end
-  local job = builder.state.job
+  local job = st.job
   local saved = job and builder.H.storage().builder and builder.H.storage().builder.jobs[job] or {}
   for name, picks in pairs(saved) do
+    pick.pace()
     out[name] = out[name] or {}
     for slot, slot_name in pairs(pick.SLOT_NAMES) do
       local h = picks[slot_name]
       if h and h.name then out[name][slot] = h.name end
     end
   end
+  player_sets_key, player_sets_cache = key, out
   return out
 end)
 
@@ -85,40 +95,37 @@ events.on("frame", function()
   core.decode_augments()
   if not started and main_job() and main_job() ~= 0 then start() end
 end)
-local TIMER_SHARE = 0.0015
-
-local function with_timer_pace(fn)
-  local t0 = clock()
-  local prev = pick.pace
-  pick.pace = function() end
-  builder.set_frame_pace(function()
-    if clock() - t0 > TIMER_SHARE then
-      sleep_frames(1)
-      t0 = clock()
-    end
-  end)
-  fn()
-  builder.set_frame_pace()
-  pick.pace = prev
-end
 
 local bags_scanned = false
+local function maybe_scan_bags()
+  if not started or bags_scanned or not settings.get("on") then return end
+  bags_scanned = true
+  player_sets_key, player_sets_cache = nil, nil
+  builder.refresh_bags()
+end
 
 timer.every(0.4, function()
   builder.refresh_light()
   if started and not bags_scanned and settings.get("on") then
-    bags_scanned = true
-    with_timer_pace(function() builder.refresh_bags() end)
+    timer.after(0, maybe_scan_bags)
   end
   core.retry()
   lac.tick()
-  if not file_loaded() then with_timer_pace(builder.tick) end
+  if not file_loaded() then
+    timer.after(0, function()
+      if not file_loaded() then builder.tick() end
+    end)
+  end
 end)
 timer.every(0.25, function()
   if ui.is_open(builder_window.WIN) then builder_window.poll_tick() end
 end)
 events.on("settings_changed", function(key)
   if key == "grid_scale" then builder_window.redraw() end
+  if key == "on" or key == "builder" then
+    bags_scanned = false
+    player_sets_key, player_sets_cache = nil, nil
+  end
 end)
 
 mods.provide("gear_names", function()
