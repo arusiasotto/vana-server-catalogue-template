@@ -113,7 +113,7 @@
       "id": "mobile-ui",
       "name": "Mobile UI",
       "kind": "lua",
-      "version": "0.1.31",
+      "version": "0.1.32",
       "authors": [
         "Arusia"
       ],
@@ -135,8 +135,8 @@
         {
           "path": "mod.toml",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/mod.toml",
-          "sha256": "2a6f11bf4ecbf339c36b0012b74188bace2efa73258ecf2378cc4de00b7d5eb9",
-          "size": 3747
+          "sha256": "288cb9182df625f4db50b6d90c77302c2e97d3fa0e8b71e30b9c1c6824d9bf7d",
+          "size": 3975
         },
         {
           "path": "modules/bags/match.lua",
@@ -265,16 +265,22 @@
           "size": 12167
         },
         {
+          "path": "modules/where/netstat.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/where/netstat.lua",
+          "sha256": "fc375513c13784a6ad54e8e7243708d3bb9e89e5f0a679ad8df157656a4247a5",
+          "size": 1668
+        },
+        {
           "path": "modules/where/style.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/where/style.lua",
-          "sha256": "2ba5a79225fd3c9276b66e8517aeaaa086fae0b0cbdbc312d96ed1cb956fd80b",
-          "size": 296
+          "sha256": "22f9dfcd86acf4e1813f49acbb7d6a2079854ef6816555c349d3d1b480e306fe",
+          "size": 492
         },
         {
           "path": "modules/where.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/where.lua",
-          "sha256": "ba77459e803c3db984a3161f7acec3705cbddb49fb2b811b18610b2a186d11fa",
-          "size": 5784
+          "sha256": "db72c0258da0c207aa045447422734ab058ec2959ea49e53db6adea3ab95b5f6",
+          "size": 8688
         }
       ]
     },
