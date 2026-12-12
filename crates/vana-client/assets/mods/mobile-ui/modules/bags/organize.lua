@@ -633,6 +633,26 @@ local function run_job(title, work)
   if pending_done then pending_done() end
 end
 
+local function wardrobe_already_sorted(W, packing_index, bags)
+  local cur = {}
+  for _, it in ipairs(game.items(W) or {}) do
+    if it.locked ~= 0 or not is_gear(it.id) then return false end
+    cur[#cur + 1] = it
+  end
+  table.sort(cur, function(a, b) return a.slot < b.slot end)
+  local w = worn()
+  local want = collect_gear(bags, w, function(b)
+    local wi = wardrobe_index(b)
+    return not wi or wi >= packing_index
+  end)
+  local target_n = math.min(game.bag_size(W) or 0, #want)
+  if #cur ~= target_n then return false end
+  for i = 1, target_n do
+    if cur[i].id ~= want[i].id then return false end
+  end
+  return true
+end
+
 local function job_sort_gear(reachable, all_bag_ids)
   local bags = reachable_list(reachable, all_bag_ids)
   if #bags == 0 then
@@ -656,6 +676,10 @@ local function job_sort_gear(reachable, all_bag_ids)
       break
     end
     if not reachable(W) then goto next_ward end
+    if wardrobe_already_sorted(W, packing_index, bags) then
+      tick(("Wardrobe %d: already sorted."):format(packing_index))
+      goto next_ward
+    end
     ui.update(WIN, MSG, { text = ("Wardrobe %d: emptying…"):format(packing_index) })
     if not clear_wardrobe(W, packing_index, reachable, tick) then
       stopped = true
