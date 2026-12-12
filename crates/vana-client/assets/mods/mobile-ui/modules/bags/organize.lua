@@ -7,6 +7,7 @@ local MENU, MENU_BTN = "mui_bags_organize_menu", "pick"
 local SORT_GAP = 0.18
 local MOVE_MIN_WAIT = 0.04
 local MOVE_MAX_WAIT = 0.31
+local MOVE_BATCH = 4
 local PACK_VER = "0.1.32"
 local YIELD_EVERY = 48
 
@@ -294,26 +295,63 @@ local function collect_pack_moves(bags, reachable, w, id_in_bag, group_in_bag)
   return stash
 end
 
+local function move_batch(batch)
+  if #batch == 0 then return end
+  for _, m in ipairs(batch) do
+    if m.count then
+      actions.move(m.from_bag, m.slot, m.to_bag, m.count)
+    else
+      actions.move(m.from_bag, m.slot, m.to_bag)
+    end
+  end
+  sleep(MOVE_MIN_WAIT)
+  local last = batch[#batch]
+  if wait_until then
+    wait_until(function() return cancel or not find_slot(last.from_bag, last.slot) end, MOVE_MAX_WAIT)
+  else
+    sleep(MOVE_MAX_WAIT)
+  end
+end
+
 local function run_pack_moves(bags, reachable, w, tick)
   local id_in_bag, group_in_bag = build_pack_index(bags, reachable)
   local stash = collect_pack_moves(bags, reachable, w, id_in_bag, group_in_bag)
+  local free_in = {}
+  local function has_free(bag)
+    local f = free_in[bag]
+    if f == nil then
+      f = wardrobe_free(bag)
+      free_in[bag] = f
+    end
+    return f > 0
+  end
   local moved = 0
+  local batch = {}
+  local last_bucket
+  local function flush()
+    if #batch == 0 then return end
+    move_batch(batch)
+    moved = moved + #batch
+    if last_bucket == "field" then
+      tick("Moving consumables to Satchel/Sack/Case…")
+    else
+      tick("Moving items to Mog storage…")
+    end
+    batch = {}
+  end
   reset_yield()
   for _, s in ipairs(stash) do
-    if cancel then return moved end
+    if cancel then break end
     local dest = s.dest
-    if not dest then goto next_stash end
-    if movable(s.bag, s.slot, w) and move_to_bag(s.bag, s.slot, dest) then
-      moved = moved + 1
-      if s.bucket == "field" then
-        tick("Moving consumables to Satchel/Sack/Case…")
-      else
-        tick("Moving items to Mog storage…")
-      end
+    if dest and movable(s.bag, s.slot, w) and find_slot(s.bag, s.slot) and has_free(dest) then
+      free_in[dest] = free_in[dest] - 1
+      batch[#batch + 1] = { from_bag = s.bag, slot = s.slot, to_bag = dest }
+      last_bucket = s.bucket
+      if #batch >= MOVE_BATCH then flush() end
     end
     maybe_yield()
-    ::next_stash::
   end
+  flush()
   return moved
 end
 
@@ -433,10 +471,10 @@ local function collect_gear(bags, w, only_bag_filter)
 end
 
 local function next_gear_from(list, packing_index, target_W)
-  for _, g in ipairs(list) do
+  for idx, g in ipairs(list) do
     local wi = wardrobe_index(g.bag)
     if (not wi or wi >= packing_index) and g.bag ~= target_W then
-      return g
+      return g, idx
     end
   end
 end
@@ -547,16 +585,25 @@ end
 
 local function fill_wardrobe(W, packing_index, reachable, bags, tick)
   local cap = game.bag_size(W) or 0
-  local gear_list
-  while not cancel and #game.items(W) < cap do
-    local w = worn()
-    if not gear_list then gear_list = collect_gear(bags, w, nil) end
-    local g = next_gear_from(gear_list, packing_index, W)
-    if not g then return end
-    if not find_slot(g.bag, g.slot) or not movable(g.bag, g.slot, w) then return end
-    move_one(g.bag, g.slot, W)
-    gear_list = nil
-    tick(progress_label(g))
+  local w = worn()
+  local gear_list = collect_gear(bags, w, nil)
+  while not cancel do
+    local free = cap - #game.items(W)
+    if free <= 0 then return end
+    local batch, last_g = {}, nil
+    local count = math.min(free, MOVE_BATCH)
+    for _ = 1, count do
+      local g, idx = next_gear_from(gear_list, packing_index, W)
+      if not g then break end
+      table.remove(gear_list, idx)
+      if find_slot(g.bag, g.slot) and movable(g.bag, g.slot, w) then
+        batch[#batch + 1] = { from_bag = g.bag, slot = g.slot, to_bag = W }
+        last_g = g
+      end
+    end
+    if #batch == 0 then return end
+    move_batch(batch)
+    tick(progress_label(last_g))
   end
 end
 

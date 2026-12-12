@@ -113,7 +113,7 @@
       "id": "mobile-ui",
       "name": "Mobile UI",
       "kind": "lua",
-      "version": "0.1.42",
+      "version": "0.1.43",
       "authors": [
         "Arusia"
       ],
@@ -140,7 +140,7 @@
         {
           "path": "mod.toml",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/mod.toml",
-          "sha256": "62048bfa938c45f5562ef1745fb214fda5c82950184e0858cdee00689c09e84d",
+          "sha256": "4eb59490d41251a80abdf0a05667db171cc56ef5ca45172d122da5601c2887d2",
           "size": 4070
         },
         {
@@ -164,8 +164,8 @@
         {
           "path": "modules/bags/organize.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/bags/organize.lua",
-          "sha256": "9bde8bfbef0610a4497eeffce19baae07b6f8d733a926427919605cb9399094d",
-          "size": 21312
+          "sha256": "205de9df7b7b3d1e85ccefc5f2043dfd691b3b0f804aef2323d10255ac4a4768",
+          "size": 22541
         },
         {
           "path": "modules/bags/rema_scan.lua",
