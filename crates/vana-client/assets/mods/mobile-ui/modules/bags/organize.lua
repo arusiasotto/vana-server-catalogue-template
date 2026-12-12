@@ -1,9 +1,12 @@
 -- Organize tools: options window, progress UI, wardrobe gear defrag, stack & sort.
 
+local Cat = require("modules.bags.categories")
+
 local WIN, GAUGE, MSG = "mui_bags_organize", "p", "msg"
 local MENU, MENU_BTN = "mui_bags_organize_menu", "pick"
 local GAP = 0.35
-local PACK_VER = "0.1.28"
+local PACK_VER = "0.1.32"
+local YIELD_EVERY = 48
 
 local WARDROBES = { 8, 10, 11, 12, 13, 14, 15, 16 }
 local FIELD_HOLD = { 0, 5, 6, 7 }
@@ -126,18 +129,84 @@ local function define_prog_hooks()
   end)
 end
 
+local function bag_has_room(bag, reachable)
+  if not reachable(bag) then return false end
+  local size = game.bag_size(bag) or 0
+  return size > #game.items(bag)
+end
+
 local function first_bag_with_room(order, reachable)
   for _, bag in ipairs(order) do
-    if reachable(bag) then
-      local size = game.bag_size(bag) or 0
-      if size > #game.items(bag) then return bag end
-    end
+    if bag_has_room(bag, reachable) then return bag end
   end
 end
 
-local function is_consumable(id)
-  local r = res.item(id)
-  return r and r.kind == "usable"
+local yield_scan
+local function reset_yield()
+  yield_scan = 0
+end
+
+local function maybe_yield()
+  yield_scan = yield_scan + 1
+  if yield_scan >= YIELD_EVERY then
+    yield_scan = 0
+    sleep(0)
+  end
+end
+
+-- id_in_bag[id][bag] = stack count; group_in_bag[bag][group_cat] = true
+local function build_pack_index(bags, reachable)
+  local id_in_bag, group_in_bag = {}, {}
+  reset_yield()
+  for _, bag in ipairs(bags) do
+    if is_wardrobe(bag) or not reachable(bag) then goto skip_bag end
+    for _, it in ipairs(game.items(bag)) do
+      local id = it.id
+      local by_bag = id_in_bag[id]
+      if not by_bag then
+        by_bag = {}
+        id_in_bag[id] = by_bag
+      end
+      by_bag[bag] = (by_bag[bag] or 0) + math.max(it.count or 1, 1)
+      local gcat = Cat.group_cat(id)
+      if gcat then
+        local bg = group_in_bag[bag]
+        if not bg then
+          bg = {}
+          group_in_bag[bag] = bg
+        end
+        bg[gcat] = true
+      end
+      maybe_yield()
+    end
+    ::skip_bag::
+  end
+  return id_in_bag, group_in_bag
+end
+
+-- Pick one home bag per lane: prefer where this id already stacks, else same group, else first free slot.
+local function dest_bag_for_item(id, lane, reachable, id_in_bag, group_in_bag)
+  local order = lane == "field" and FIELD_CONSUMABLE or Cat.mog_dest_order(id)
+  local by_bag = id_in_bag[id]
+  local best_id_bag, best_id_n = nil, 0
+  for _, bag in ipairs(order) do
+    if not reachable(bag) then goto skip_order end
+    local n = by_bag and by_bag[bag] or 0
+    if n > best_id_n then
+      best_id_n, best_id_bag = n, bag
+    end
+    ::skip_order::
+  end
+  if best_id_bag and bag_has_room(best_id_bag, reachable) then return best_id_bag end
+  local gcat = Cat.group_cat(id)
+  if gcat then
+    for _, bag in ipairs(order) do
+      if reachable(bag) and group_in_bag[bag] and group_in_bag[bag][gcat] and bag_has_room(bag, reachable) then
+        return bag
+      end
+    end
+  end
+  return first_bag_with_room(order, reachable)
 end
 
 local function consumable_dest_reachable(reachable)
@@ -152,20 +221,16 @@ local function mog_dest_reachable(reachable)
   end
 end
 
-local function needs_pack_reloc(from_bag, id, reachable)
-  if is_consumable(id) then
-    if FIELD_BAG[from_bag] then return false end
-    return consumable_dest_reachable(reachable)
+local function should_pack_move(from_bag, id, reachable, id_in_bag, group_in_bag)
+  local lane = Cat.pack_lane(id)
+  if not lane or not reachable(from_bag) then return false end
+  local dest = dest_bag_for_item(id, lane, reachable, id_in_bag, group_in_bag)
+  if not dest or from_bag == dest then return false end
+  if from_bag == 0 then
+    return lane == "field" and consumable_dest_reachable(reachable) or mog_dest_reachable(reachable)
   end
-  if MOG_BAG[from_bag] then return false end
-  return mog_dest_reachable(reachable)
-end
-
-local function pack_sort_key(id)
-  local r = res.item(id)
-  local name = r and r.name or ""
-  if is_consumable(id) then return { 0, name, id } end
-  return { 1, name, id }
+  if lane == "field" then return FIELD_BAG[from_bag] ~= nil end
+  return MOG_BAG[from_bag] ~= nil
 end
 
 local function find_slot(bag, slot)
@@ -199,28 +264,34 @@ local function sort_bag_ids(ids, reachable)
   end
 end
 
-local function collect_pack_moves(bags, reachable, w)
+local function collect_pack_moves(bags, reachable, w, id_in_bag, group_in_bag)
   local stash = {}
+  reset_yield()
   for _, bag in ipairs(bags) do
     if is_wardrobe(bag) then goto skip_bag end
     for _, it in ipairs(game.items(bag)) do
       if it.locked ~= 0 or not movable(bag, it.slot, w) then goto skip_it end
-      if not needs_pack_reloc(bag, it.id, reachable) then goto skip_it end
+      if not should_pack_move(bag, it.id, reachable, id_in_bag, group_in_bag) then goto skip_it end
+      local lane = Cat.pack_lane(it.id)
       local pri = bag == 0 and 0 or 1
-      local key = pack_sort_key(it.id)
       stash[#stash + 1] = {
+        id = it.id,
         bag = bag,
         slot = it.slot,
-        key = key,
-        bucket = key[1] == 0 and "field" or "mog",
+        dest = dest_bag_for_item(it.id, lane, reachable, id_in_bag, group_in_bag),
+        key = Cat.sort_key(it.id),
+        bucket = lane,
         pri = pri,
       }
+      maybe_yield()
       ::skip_it::
     end
     ::skip_bag::
   end
+  maybe_yield()
   table.sort(stash, function(a, b)
     if a.pri ~= b.pri then return a.pri < b.pri end
+    if a.id ~= b.id then return a.id < b.id end
     return cmp_key(a.key, b.key)
   end)
   return stash
@@ -229,12 +300,13 @@ end
 local function run_pack_moves(bags, reachable, w, tick)
   sort_bag_ids(FIELD_CONSUMABLE, reachable)
   sort_bag_ids(MOG_STORAGE, reachable)
-  local stash = collect_pack_moves(bags, reachable, w)
+  local id_in_bag, group_in_bag = build_pack_index(bags, reachable)
+  local stash = collect_pack_moves(bags, reachable, w, id_in_bag, group_in_bag)
   local moved = 0
+  reset_yield()
   for _, s in ipairs(stash) do
     if cancel then return moved end
-    local order = s.bucket == "field" and FIELD_CONSUMABLE or MOG_STORAGE
-    local dest = first_bag_with_room(order, reachable)
+    local dest = s.dest
     if not dest then goto next_stash end
     w = worn()
     if movable(s.bag, s.slot, w) and move_to_bag(s.bag, s.slot, dest) then
@@ -245,6 +317,7 @@ local function run_pack_moves(bags, reachable, w, tick)
         tick("Moving items to Mog storage…")
       end
     end
+    maybe_yield()
     ::next_stash::
   end
   return moved
@@ -267,24 +340,30 @@ local function sort_bags_in_order(bags, reachable, tick, msg)
   sort_one(0)
 end
 
-local function inventory_pack_leftovers(reachable, w)
+local function inventory_pack_leftovers(reachable, w, id_in_bag, group_in_bag)
   local use, store, need_mog = 0, 0, 0
+  reset_yield()
   for _, it in ipairs(game.items(0) or {}) do
     if it.locked ~= 0 or not movable(0, it.slot, w) then goto cont end
-    if is_consumable(it.id) then
-      if needs_pack_reloc(0, it.id, reachable) then use = use + 1 end
+    local lane = Cat.pack_lane(it.id)
+    if lane == "field" then
+      if should_pack_move(0, it.id, reachable, id_in_bag, group_in_bag) then use = use + 1 end
+    elseif not lane then
+      goto cont
     elseif not mog_dest_reachable(reachable) then
       need_mog = need_mog + 1
-    elseif needs_pack_reloc(0, it.id, reachable) then
+    elseif should_pack_move(0, it.id, reachable, id_in_bag, group_in_bag) then
       store = store + 1
     end
+    maybe_yield()
     ::cont::
   end
   return use, store, need_mog
 end
 
-local function pack_leftover_message(reachable, w)
-  local use, store, need_mog = inventory_pack_leftovers(reachable, w)
+local function pack_leftover_message(reachable, w, bags)
+  local id_in_bag, group_in_bag = build_pack_index(bags or { 0 }, reachable)
+  local use, store, need_mog = inventory_pack_leftovers(reachable, w, id_in_bag, group_in_bag)
   if use + store + need_mog == 0 then
     return ("Mobile UI v%s: inventory cleared; consumables in field bags, rest in Mog storage."):format(PACK_VER)
   end
@@ -575,7 +654,7 @@ local function job_stack_sort(reachable, all_bag_ids)
     return
   end
 
-  for round = 1, 12 do
+  for round = 1, 20 do
     local moved = run_pack_moves(bags, reachable, worn(), tick)
     if cancel then
       finish("Cancelled.")
@@ -594,7 +673,7 @@ local function job_stack_sort(reachable, all_bag_ids)
     chat.add("Mobile UI: stack & sort cancelled.")
   else
     finish("Finished.")
-    chat.add(pack_leftover_message(reachable, worn()))
+    chat.add(pack_leftover_message(reachable, worn(), bags))
   end
 end
 
@@ -636,7 +715,7 @@ function M.open_menu(reachable, all_bag_ids, on_done)
   ui.window(MENU, {
     modal = true,
     title = "Organize",
-    help = "Sort gear empties each wardrobe in turn and repacks from sort order (weapons, then armor); overflow uses other wardrobes before inventory. Stack & sort moves every unlocked movable item out of inventory: res.item kind \"usable\" → Satchel/Sack/Case; all other items → Mog Safe/Safe 2/Storage/Locker when available; then retail sort on each bag.",
+    help = "Sort gear empties each wardrobe in turn and repacks from sort order (weapons, then armor); overflow uses other wardrobes before inventory. Stack & sort moves and merges: same item id goes to one bag; abjurations, shards, clusters, job cards (P./M.), and i119 stones group together; usable → field bags; other non-equipment → Mog storage (equipment stays in inventory); retail sort after each round.",
     elements = {
       { type = "text", id = "hint", text = "Only reachable bags are touched (Mog storage in a Mog House, wardrobes you own, and so on). Equipped and locked items stay put.", dim = true },
       { type = "buttons", id = MENU_BTN, label = "", items = { "Sort gear", "Stack & sort", "Cancel" } },

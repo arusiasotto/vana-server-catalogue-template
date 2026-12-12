@@ -1,4 +1,4 @@
--- Three edge windows (move, cam, buttons); drag each tab to place it. Canvas input works on Android.
+-- Three edge windows (move, cam, buttons) plus an always-on-top Cancel button over menus. Canvas input works on Android.
 
 local keys = require("src.keys")
 local panel = require("src.panel")
@@ -28,6 +28,9 @@ local sticks = {
 local stick_touch
 local window_sig
 local hidden_panels = {} -- ui.native piece -> true while we hid it
+local top_rects = nil
+local top_pressed = false
+local top_sig = nil
 
 local HIDES = {
   { setting = "hide_party", piece = "party" },
@@ -55,12 +58,88 @@ local function clear_hides()
   hidden_panels = {}
 end
 
-local function dead()
-  return (settings.get("deadzone") or 18) / 100
-end
-
 local function touch_active()
   return settings.get("on") and game.player() and game.player().name ~= ""
+end
+
+local TOP_LABELS = { "Accept", "Cancel", "Menu" }
+
+local function clear_top_keys()
+  if top_sig ~= nil then
+    for i = 1, 3 do
+      hud.remove("tc_key_bg_" .. i)
+      hud.remove("tc_key_lbl_" .. i)
+    end
+    top_sig = nil
+    top_rects = nil
+    top_pressed = false
+  end
+end
+
+local function sync_top_keys()
+  local pos = settings.get("top_keys") or "Follow Keys"
+  if not touch_active() or pos == "Off" then
+    clear_top_keys()
+    return
+  end
+  local g = panel.geo_btns()
+  local b = pos == "Follow Keys" and ui.bounds("touch_btns", CANVAS) or nil
+  local rects = {}
+  local text_size
+  if b then
+    local s = b.scale or (g.w > 0 and (b.w / g.w) or 1)
+    local bw = math.floor(g.btn * s + 0.5)
+    text_size = (g.btn / (54 * g.u)) * s
+    for i = 1, 3 do
+      local bx = math.floor(b.x + (g.tray.x + (i - 1) * (g.btn + g.gap)) * s + 0.5)
+      local by = math.floor(b.y + g.tray.y * s + 0.5)
+      rects[i] = { x = bx, y = by, w = bw, h = bw }
+    end
+  else
+    local win = client and client.window and client.window()
+    if not win or not win.w or not win.h then return end
+    local sc = panel_scale("btns") / 100
+    local pad, gap = 12, math.floor(8 * sc + 0.5)
+    local bw = math.floor(66 * sc + 0.5)
+    local bh = math.floor(34 * sc + 0.5)
+    local total_w = 3 * bw + 2 * gap
+    local left = (pos == "Top Left" or pos == "Bottom Left")
+    local top = (pos == "Top Left" or pos == "Top Right" or pos == "Follow Keys")
+    local x0 = left and pad or (win.w - total_w - pad)
+    local y0 = top and pad or (win.h - bh - pad)
+    text_size = sc
+    for i = 1, 3 do
+      rects[i] = { x = x0 + (i - 1) * (bw + gap), y = y0, w = bw, h = bh }
+    end
+  end
+  local lite = settings.get("lite") and "1" or "0"
+  local sig = ("%d:%d:%d:%d:%d:%s"):format(rects[1].x, rects[1].y, rects[1].w, rects[1].h, rects[3].x, lite)
+  top_rects = rects
+  if top_sig == sig then return end
+  top_sig = sig
+  local bg = lite == "1" and { 20, 24, 34, 90 } or { 32, 38, 54, 235 }
+  for i = 1, 3 do
+    local r = rects[i]
+    hud.rect("tc_key_bg_" .. i, {
+      x = r.x, y = r.y, w = r.w, h = r.h,
+      round = 5,
+      colour = bg,
+      top = true,
+    })
+    hud.text("tc_key_lbl_" .. i, {
+      x = r.x + r.w / 2, y = r.y + r.h * 0.26,
+      text = TOP_LABELS[i],
+      align = "center",
+      size = text_size,
+      colour = { 240, 238, 230, 255 },
+      shadow = true,
+      top = true,
+    })
+  end
+end
+
+local function dead()
+  return (settings.get("deadzone") or 18) / 100
 end
 
 local function refresh_all()
@@ -196,6 +275,22 @@ for _, win in ipairs(WINS) do
 end
 
 input.on_mouse(function(e)
+  if top_rects and touch_active() then
+    if e.kind == "down" and (e.button == "left" or e.button == nil) then
+      local key_map = { keys.accept, keys.cancel, keys.menu }
+      for i = 1, 3 do
+        local r = top_rects[i]
+        if e.x >= r.x and e.x <= r.x + r.w and e.y >= r.y and e.y <= r.y + r.h then
+          top_pressed = true
+          input.press(key_map[i])
+          return true
+        end
+      end
+    elseif e.kind == "up" and top_pressed and (e.button == "left" or e.button == nil) then
+      top_pressed = false
+      return true
+    end
+  end
   if stick_touch and e.kind == "up" and (e.button == "left" or e.button == nil) then
     snap_sticks()
   end
@@ -203,6 +298,7 @@ end)
 
 events.on("frame", function()
   sync_hides()
+  sync_top_keys()
   if not touch_active() then
     keys.clear_all()
     clear_sticks()
@@ -223,6 +319,7 @@ end)
 events.on("settings_changed", function()
   window_sig = nil
   sync_hides()
+  sync_top_keys()
   ensure_windows()
 end)
 
@@ -233,6 +330,7 @@ end)
 events.on("logout", function()
   keys.clear_all()
   clear_sticks()
+  clear_top_keys()
   for _, w in ipairs(WINS) do ui.close(w.id) end
   window_sig = nil
 end)
@@ -240,5 +338,6 @@ end)
 events.on("unload", function()
   keys.clear_all()
   clear_hides()
+  clear_top_keys()
   for _, w in ipairs(WINS) do ui.close(w.id) end
 end)

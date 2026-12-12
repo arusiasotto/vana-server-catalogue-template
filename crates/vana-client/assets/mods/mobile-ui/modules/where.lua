@@ -1,7 +1,7 @@
 -- Location panel, three rows at a fixed width:
 --   NE  Bastok Markets        F-11
 --   Sun. 14:35        Clear - 3:42 PM
---   Asura   ||||  87% ^   S 12  R 34
+--   Vanadreams              87% ^  S12 R34
 
 local W = require("modules.where.style")
 local F = require("modules.frame")
@@ -11,10 +11,12 @@ local hide_network = require("modules.native_hide").track({ "network" }, "where_
 
 local WIN, CANVAS = "mui_where", "c"
 local HUD_PREFIX = "mui_where_"
-local HUD_PARTS = { "bg", "dir", "zone", "grid", "vana", "right", "server", "meter", "pct", "trend", "sr" }
+local HUD_PARTS = { "bg", "dir", "zone", "grid", "vana", "right", "server", "pct", "sr" }
 
 local active
 local last_sig, last_place, place_sig, dock_side, next_place_check
+local cached_net, next_net_sample
+local NET_UI_SEC = 3
 
 local DUMMY = {
   dir = "N",
@@ -23,7 +25,7 @@ local DUMMY = {
   vana = "Sun. 12:00",
   right = "Clear - 12:00",
   server = "Preview",
-  net = { pct = 87, sent = 12, recv = 34, level = 3, trend = 1, up = true, step = 0 },
+  net = { pct = 87, sent = 12, recv = 34, level = 3, trend = 1, up = true },
 }
 
 local function compass_dir(h)
@@ -46,6 +48,16 @@ local function trend_glyph(t)
   return "-"
 end
 
+local function net_display()
+  if not settings.get("where_server_status") then return nil end
+  local now = clock()
+  if not cached_net or now >= next_net_sample then
+    cached_net = Net.snapshot()
+    next_net_sample = now + NET_UI_SEC
+  end
+  return cached_net
+end
+
 local function content()
   local p = game.player()
   if not p or p.name == "" then return F.layout_mode() and DUMMY or nil end
@@ -63,14 +75,14 @@ local function content()
     vana = t and ("%s %02d:%02d"):format(res.day(t.weekday) or "?", t.hour, t.minute) or "",
     right = right,
     server = F.shorten(info.server or "?", W.SERVER_MAX),
-    net = settings.get("where_server_status") and Net.snapshot() or nil,
+    net = net_display(),
   }
 end
 
 local function sig_of(c)
   if not c then return "" end
   local n = c.net
-  local net_sig = n and ("%d,%d,%d,%d,%d,%s"):format(n.pct, n.sent, n.recv, n.level, n.trend, n.up) or ""
+  local net_sig = n and ("%d,%d,%d,%d,%s"):format(n.pct, n.sent, n.recv, n.trend, n.up) or ""
   return table.concat({ c.dir, c.zone, c.grid, c.vana, c.right, c.server, net_sig }, "\1")
 end
 
@@ -88,11 +100,18 @@ local function pieces(c)
   if c.net then
     local n = c.net
     local lit = net_colour(n)
+    local sr_text = ("S%d R%d"):format(n.sent, n.recv)
     out.server = { x = W.PAD, y = y3, text = c.server, colour = n.up and W.INK or W.NET_OFF }
-    out.pct = { x = xr - 42, y = y3, text = ("%d%%"):format(n.pct), colour = lit, align = "right" }
-    out.trend = { x = xr - 22, y = y3, text = trend_glyph(n.trend), colour = lit, align = "right", font = "bold" }
-    out.sr = { x = xr, y = y3, text = ("S%d R%d"):format(n.sent, n.recv), colour = W.MUTED, align = "right", size = 0.72 }
-    out.meter = { x = W.PAD + 52, y = y3 + 4, net = n, colour = lit }
+    out.sr = { x = xr, y = y3, text = sr_text, colour = W.MUTED, align = "right", size = 0.72 }
+    out.pct = {
+      x = xr,
+      y = y3,
+      text = ("%d%% %s"):format(n.pct, trend_glyph(n.trend)),
+      colour = lit,
+      align = "right",
+      size = 0.72,
+      pad = #sr_text * 4 + 6,
+    }
   end
   return out
 end
@@ -105,28 +124,17 @@ local function frame_h(c)
   return row_count(c) * W.ROW_H + 2 * W.PAD
 end
 
-local function draw_meter(d, m)
-  local bx, by = m.x, m.y
-  local n, lit = m.net, m.colour
-  for k = 0, 3 do
-    local h = 4 + k * 3
-    local on = n.level > 0 and k < n.level + 1
-    local col = on and ((k == n.step and n.up) and lit or { lit[1], lit[2], lit[3], 150 }) or W.NET_TRACK
-    d[#d + 1] = { type = "rect", x = bx + k * 6, y = by + 12 - h, w = 4, h = h, colour = col, round = 1 }
-  end
-end
-
 local function canvas_draw(c)
   local d = {}
   local p = pieces(c)
-  for _, k in ipairs({ "dir", "zone", "grid", "vana", "right", "server", "pct", "trend", "sr" }) do
+  for _, k in ipairs({ "dir", "zone", "grid", "vana", "right", "server", "sr", "pct" }) do
     local e = p[k]
     if e then
-      d[#d + 1] = { type = "text", x = e.x, y = e.y, text = e.text, size = e.size or W.SIZE, colour = e.colour,
+      local x = e.x - (e.pad or 0)
+      d[#d + 1] = { type = "text", x = x, y = e.y, text = e.text, size = e.size or W.SIZE, colour = e.colour,
         font = e.font, align = e.align, outline = W.OUTLINE }
     end
   end
-  if p.meter then draw_meter(d, p.meter) end
   return d
 end
 
@@ -178,17 +186,6 @@ local function clear_overlay()
   for _, k in ipairs(HUD_PARTS) do hud.remove(HUD_PREFIX .. k) end
 end
 
-local function draw_overlay_meter(id, x0, y0, u, m)
-  local bx, by = x0 + m.x * u, y0 + m.y * u
-  local n, lit = m.net, m.colour
-  for k = 0, 3 do
-    local h = (4 + k * 3) * u
-    local on = n.level > 0 and k < n.level + 1
-    local col = on and ((k == n.step and n.up) and lit or { lit[1], lit[2], lit[3], 150 }) or W.NET_TRACK
-    hud.rect(id .. k, { x = bx + k * 6 * u, y = by + 12 * u - h, w = 4 * u, h = h, colour = col, round = u, layer = 4 })
-  end
-end
-
 local function draw_overlay(c)
   remember_window_place()
   clear_overlay()
@@ -199,11 +196,11 @@ local function draw_overlay(c)
   hud.rect(HUD_PREFIX .. "bg", { x = x0, y = y0, w = W.FRAME_W * u, h = h * u, colour = W.BACK,
     round = 4 * u, layer = 3 })
   local p = pieces(c)
-  for k, e in pairs(p) do
-    if k == "meter" then
-      draw_overlay_meter(HUD_PREFIX .. "meter", x0, y0, u, e)
-    else
-      hud.text(HUD_PREFIX .. k, { x = x0 + e.x * u, y = y0 + e.y * u, text = e.text, size = (e.size or W.SIZE) * u,
+  for _, k in ipairs({ "dir", "zone", "grid", "vana", "right", "server", "sr", "pct" }) do
+    local e = p[k]
+    if e then
+      local x = e.x - (e.pad or 0)
+      hud.text(HUD_PREFIX .. k, { x = x0 + x * u, y = y0 + e.y * u, text = e.text, size = (e.size or W.SIZE) * u,
         colour = e.colour, font = e.font, align = e.align, outline = W.OUTLINE, layer = 4 })
     end
   end
@@ -251,6 +248,8 @@ function M.enable()
   hide_compass(true)
   hide_network(true)
   Net.reset()
+  cached_net, next_net_sample = nil, 0
+  if settings.get("where_server_status") then Net.start() end
   last_sig, place_sig, next_place_check = nil, nil, 0
   local place = storage.account.mui_where_place
   if place and type(place.x) == "number" then last_place = place end
@@ -259,6 +258,8 @@ end
 
 function M.disable()
   active = false
+  Net.stop()
+  cached_net, next_net_sample = nil, nil
   hide_compass(false)
   hide_network(false)
   clear_overlay()
@@ -269,6 +270,7 @@ end
 events.on("frame", tick)
 events.on("zone_change", function()
   Net.reset()
+  cached_net, next_net_sample = nil, 0
   last_sig = nil
 end)
 events.on("weather_change", function() last_sig = nil end)
