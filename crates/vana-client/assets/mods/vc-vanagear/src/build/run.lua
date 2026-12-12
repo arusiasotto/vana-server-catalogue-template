@@ -1331,13 +1331,13 @@ function M.set_weapon(slot_name, item)
   local name = owned_name(item)
   if not name then return false end
   b.weapons[slot_name] = name
-  last_sig = nil
+  last_sig, last_tick_state = nil, nil
   return true, name
 end
 
 -- Hand picks changed: the auto-wear tick should run again.
 function M.bump_wear()
-  last_sig = nil
+  last_sig, last_tick_state = nil, nil
 end
 
 -- /vg set <set> <slot> <item | auto>: one slot of a built set by hand, as the window's lists do.
@@ -1350,7 +1350,7 @@ function M.set_slot(set_name, slot_name, item)
   local name = owned_name(item)
   if not name then return false end
   h[slot_name] = { name = name }
-  last_sig = nil
+  last_sig, last_tick_state = nil, nil
   return true, name
 end
 

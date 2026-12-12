@@ -261,10 +261,24 @@ function M.resolve(wants, opt)
     if not left[s] and not wants[s] then used[key(c.bag, c.index)] = true end
   end
   if next(left) and opt.owned then
+    local live_at = {}
+    local function at_slot(bag, index)
+      local b = live_at[bag]
+      if b == nil then
+        b = {}
+        for _, it in ipairs(items(bag)) do
+          local lock = it.locked or 0
+          if lock == 0 or lock == 5 then b[it.slot] = it.id end
+        end
+        live_at[bag] = b
+      end
+      return b[index]
+    end
     for slot, w in pairs(left) do
       local want_name = (w.name or ""):lower()
       for _, o in ipairs(opt.owned) do
-        if (o.name or ""):lower() == want_name and not used[key(o.bag, o.index)] then
+        if (o.name or ""):lower() == want_name and not used[key(o.bag, o.index)]
+          and at_slot(o.bag, o.index) == o.id then
           local r = M.record(o.id)
           if wearable(r, slot, p) and M.augments_match(o.extdata, w.augments, o.id)
             and (not w.test or w.test(o.extdata)) then
