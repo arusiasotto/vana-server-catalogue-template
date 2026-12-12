@@ -55,7 +55,7 @@ M.H = {
 
 -- Equipment item ids (armour and weapons).
 M.RANGES = { { 0x2800, 0x3FFF }, { 0x4000, 0x59FF }, { 0x5A00, 0x6FFF } }
-M.SLICE = 250
+M.SLICE = 120
 
 local state = {
   index = {}, next_id = nil, range = 1, ready = false,
@@ -386,7 +386,9 @@ function M.build(name)
   if state.build_track and state.build_track.active then
     state.build_track.done[name] = true
   end
-  persist_cache()
+  if #state.queue == 0 and not state.queue_fill then
+    persist_cache()
+  end
   return r
 end
 
@@ -656,7 +658,7 @@ function M.worker()
   end
   while true do
     t0 = clock()
-    sleep_frames(M.step() and 1 or 10)
+    sleep_frames(M.step() and 1 or 30)
   end
 end
 
