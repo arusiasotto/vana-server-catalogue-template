@@ -4,7 +4,9 @@ local Cat = require("modules.bags.categories")
 
 local WIN, GAUGE, MSG = "mui_bags_organize", "p", "msg"
 local MENU, MENU_BTN = "mui_bags_organize_menu", "pick"
-local GAP = 0.35
+local SORT_GAP = 0.18
+local MOVE_MIN_WAIT = 0.04
+local MOVE_MAX_WAIT = 0.31
 local PACK_VER = "0.1.32"
 local YIELD_EVERY = 48
 
@@ -245,23 +247,18 @@ local function move_one(from_bag, slot, to_bag, count)
   else
     actions.move(from_bag, slot, to_bag)
   end
-  sleep(GAP)
+  sleep(MOVE_MIN_WAIT)
+  if wait_until then
+    wait_until(function() return cancel or not find_slot(from_bag, slot) end, MOVE_MAX_WAIT)
+  else
+    sleep(MOVE_MAX_WAIT)
+  end
 end
 
 local function move_to_bag(from_bag, slot, to_bag)
   if not find_slot(from_bag, slot) then return false end
   move_one(from_bag, slot, to_bag)
   return not find_slot(from_bag, slot)
-end
-
-local function sort_bag_ids(ids, reachable)
-  for _, bag in ipairs(ids) do
-    if cancel then return end
-    if reachable(bag) and not is_wardrobe(bag) then
-      actions.sort(bag)
-      sleep(GAP)
-    end
-  end
 end
 
 local function collect_pack_moves(bags, reachable, w, id_in_bag, group_in_bag)
@@ -298,8 +295,6 @@ local function collect_pack_moves(bags, reachable, w, id_in_bag, group_in_bag)
 end
 
 local function run_pack_moves(bags, reachable, w, tick)
-  sort_bag_ids(FIELD_CONSUMABLE, reachable)
-  sort_bag_ids(MOG_STORAGE, reachable)
   local id_in_bag, group_in_bag = build_pack_index(bags, reachable)
   local stash = collect_pack_moves(bags, reachable, w, id_in_bag, group_in_bag)
   local moved = 0
@@ -308,7 +303,6 @@ local function run_pack_moves(bags, reachable, w, tick)
     if cancel then return moved end
     local dest = s.dest
     if not dest then goto next_stash end
-    w = worn()
     if movable(s.bag, s.slot, w) and move_to_bag(s.bag, s.slot, dest) then
       moved = moved + 1
       if s.bucket == "field" then
@@ -329,7 +323,7 @@ local function sort_bags_in_order(bags, reachable, tick, msg)
     if cancel or done[bag] or not reachable(bag) or is_wardrobe(bag) then return end
     done[bag] = true
     actions.sort(bag)
-    sleep(GAP)
+    sleep(SORT_GAP)
     tick(msg or "Sorting bags…")
   end
   for _, bag in ipairs(FIELD_CONSUMABLE) do sort_one(bag) end
@@ -665,8 +659,6 @@ local function job_stack_sort(reachable, all_bag_ids)
     set_status(("Pack round %d — sorting…"):format(round))
     sort_bags_in_order(bags, reachable, tick, "Sorting after pack…")
   end
-
-  sort_bags_in_order(bags, reachable, tick, "Final sort…")
 
   if cancel then
     finish("Cancelled.")
