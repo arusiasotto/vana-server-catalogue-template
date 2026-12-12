@@ -52,7 +52,7 @@ function M.decode_augments()
     local ok, a = pcall(res.augments, id, ext)
     M.augments[ext] = (ok and a and a.lines) or {}
     n = n + 1
-    if n >= 32 then return end
+    if n >= 6 then return end
   end
 end
 

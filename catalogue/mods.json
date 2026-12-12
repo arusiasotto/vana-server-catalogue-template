@@ -113,7 +113,7 @@
       "id": "mobile-ui",
       "name": "Mobile UI",
       "kind": "lua",
-      "version": "0.1.40",
+      "version": "0.1.41",
       "authors": [
         "Arusia"
       ],
@@ -140,7 +140,7 @@
         {
           "path": "mod.toml",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/mod.toml",
-          "sha256": "02279489d0a721bba731d2062400469977a916385aba15f0e7e5680aef9a7fea",
+          "sha256": "81274c994e7f1f7a58bbcd0d1beb4fd99891a7df010153aee8f81b14a7939d65",
           "size": 4070
         },
         {
@@ -236,8 +236,8 @@
         {
           "path": "modules/party.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/party.lua",
-          "sha256": "a9e7f5a6b9fd844c7628e2959c6c342604be9ba548a2a054c8b85ee23801bf69",
-          "size": 21551
+          "sha256": "5c1e8230314584cb51a949bbf67be63f968db2cef913319dfac50e34f8583aa8",
+          "size": 21647
         },
         {
           "path": "modules/party/status.lua",
@@ -260,8 +260,8 @@
         {
           "path": "modules/targets.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/modules/targets.lua",
-          "sha256": "5e37ae06745e88d86df7c371e88d93c144dd04a7c56762fe21356942f5ef61b1",
-          "size": 12167
+          "sha256": "1fba42247a15f7af2cbd445b46fc45a2a34ddeb3fde84bff75f14d19517ac04a",
+          "size": 12481
         },
         {
           "path": "modules/targets/combat.lua",
@@ -524,7 +524,7 @@
       "id": "vc-vanagear",
       "name": "vc-vanagear",
       "kind": "lua",
-      "version": "0.1.20",
+      "version": "0.1.21",
       "authors": [
         "Arusia"
       ],
@@ -743,13 +743,13 @@
         {
           "path": "init.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/init.lua",
-          "sha256": "159da14cce3081464b40971824c88ac7b4e1eb0402589ad93418520d9e129f5f",
-          "size": 4103
+          "sha256": "999768fb0ff374704b138a6285c768ad727784e029f9f8c55f5fcce5be3b13cf",
+          "size": 4032
         },
         {
           "path": "mod.toml",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/mod.toml",
-          "sha256": "5adb2102e1824998f6bf4e50100e47eb2c3e3fd292a925a10f8057001f2b1392",
+          "sha256": "5688def44907969642ecfbb775d3e9f65c24a721d4e0eea0eea643bfe4f74d63",
           "size": 4450
         },
         {
@@ -785,8 +785,8 @@
         {
           "path": "src/build/run.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/src/build/run.lua",
-          "sha256": "39a9e7b6acc6a832ed8105242cf32496c77d7027f7f737441bf75c1a19f3a2b9",
-          "size": 50891
+          "sha256": "3c8f5eae513c5f1c56920cfff7c6a657c9125962bc94d81824d9fa8bc0efccd5",
+          "size": 52027
         },
         {
           "path": "src/build/server.lua",
@@ -827,8 +827,8 @@
         {
           "path": "src/core.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/src/core.lua",
-          "sha256": "08adb457afc16ad24c55b6cb5bf1ccdb81947ee87a86856e651c86fe660c3b36",
-          "size": 15062
+          "sha256": "6f9c0daa8fd5b9a2cafd0c811755eb565e6011f165d0b516a7f2cea0de1e63b3",
+          "size": 15061
         },
         {
           "path": "src/equip_grid.lua",

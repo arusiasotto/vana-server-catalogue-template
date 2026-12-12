@@ -26,7 +26,13 @@ local function debuffs_of(id)
   return Debuffs.ids(id, S.MAX_ICONS)
 end
 
+local cached_ours, cached_idx, cached_scope_at = nil, nil, -math.huge
+
 local function party_scope()
+  local now = clock()
+  if cached_ours and now - cached_scope_at < 1.0 then
+    return cached_ours, cached_idx
+  end
   local me = game.player()
   local ours = { [me.id] = true }
   local idx = { [me.index] = me.id }
@@ -38,6 +44,7 @@ local function party_scope()
   for _, e in ipairs(game.entities({ distance = 50 })) do
     if e.master and idx[e.master] then ours[e.id] = true end
   end
+  cached_ours, cached_idx, cached_scope_at = ours, idx, now
   return ours, idx
 end
 
@@ -325,6 +332,7 @@ function M.disable()
   clear_overlay()
   ui.close(WIN)
   last_sig, last_place, place_sig = nil, nil, nil
+  cached_ours, cached_idx, cached_scope_at = nil, nil, -math.huge
 end
 
 events.on("frame", tick)

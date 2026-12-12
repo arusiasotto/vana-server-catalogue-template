@@ -112,9 +112,7 @@ timer.every(0.4, function()
   core.retry()
   lac.tick()
   if not file_loaded() then
-    timer.after(0, function()
-      if not file_loaded() then builder.tick() end
-    end)
+    builder.tick()
   end
 end)
 timer.every(0.25, function()

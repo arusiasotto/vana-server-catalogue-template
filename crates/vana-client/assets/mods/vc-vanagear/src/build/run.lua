@@ -644,8 +644,8 @@ function M.pump_idle(limit)
   end
 end
 
--- The worker: steps the work in the background, yielding when its share of a frame is used.
-local SHARE = 0.0015
+-- The worker: steps the work in the background, yielding well under the 2 ms Lua soft cap.
+local SHARE = 0.0007
 function M.worker()
   local t0 = clock()
   pick.pace = function()
@@ -662,10 +662,28 @@ end
 
 
 -- A set's pieces: the hand picks first, then the build's (a set not built yet is asked for first).
-function M.pieces(name)
+local pieces_cache = {}
+local function copy_pieces(src)
   local out = {}
+  for slot, p in pairs(src) do out[slot] = p end
+  return out
+end
+
+function M.pieces(name)
   local r = state.built[name]
   if not (state.fresh and state.fresh[name]) then M.want_first(name) end
+  local weps = saved().weapons
+  local hand = M.hand(state.job, name)
+  local sig_parts = {}
+  for k, v in pairs(weps or {}) do sig_parts[#sig_parts + 1] = "w:" .. k .. "=" .. tostring(v) end
+  for k, h in pairs(hand) do sig_parts[#sig_parts + 1] = "h:" .. k .. "=" .. tostring(h and h.name or "") end
+  table.sort(sig_parts)
+  local sig = table.concat(sig_parts, ";")
+  local c = pieces_cache[name]
+  if c and c.r == r and c.sig == sig then
+    return copy_pieces(c.out)
+  end
+  local out = {}
   if r then
     for slot, o in pairs(r.slots) do
       if o.pick then
@@ -675,17 +693,18 @@ function M.pieces(name)
     end
   end
   -- /vg weapon: the player's weapon in every set.
-  for slot_name, weapon in pairs(saved().weapons or {}) do
+  for slot_name, weapon in pairs(weps or {}) do
     for slot, n in pairs(pick.SLOT_NAMES) do
       if n == slot_name then out[slot] = { name = weapon } end
     end
   end
-  for slot_name, h in pairs(M.hand(state.job, name)) do
+  for slot_name, h in pairs(hand) do
     for slot, n in pairs(pick.SLOT_NAMES) do
       if n == slot_name then out[slot] = h end
     end
   end
-  return out
+  pieces_cache[name] = { r = r, sig = sig, out = out }
+  return copy_pieces(out)
 end
 
 -- The owned piece named in `names` (the first we hold), for the element rules.
@@ -1185,22 +1204,38 @@ end
 
 -- The status set is worn when it changes (the status, a toggle, the level's picks, running) or after an action, not
 -- every tick: a piece changed by hand stays on until then.
-local last_sig
+local last_sig, last_tick_state
 function M.tick()
   if not M.loaded() or clock() < busy_until then return end
   if #state.queue > 0 or state.queue_fill or state.build_all or state.current_build then return end
   local name = M.default_set()
   -- Not while it is being built: half a set would be worn, then the whole one.
-  if not state.built[name] then
+  local built_ref = state.built[name]
+  if not built_ref then
     M.want_first(name)
     return
   end
-  local pieces = M.pieces(name)
-  -- Gear laid over the status set: Movement while we run, or always with /vg kite (and /vg idle speed, standing
-  -- still), Treasure Hunter with /vg th.
   local modes = M.modes()
   local running = moving()
   local p = M.H.player() or {}
+  if not restore then
+    local mparts = {}
+    for k, v in pairs(modes) do
+      if v then mparts[#mparts + 1] = k .. "=" .. tostring(v) end
+    end
+    table.sort(mparts)
+    local quick = ("%s|%s|%s|%s|%s|%s"):format(
+      name, tostring(p.status or 0), running and "1" or "0",
+      tostring(p.hpp or 100), tostring(p.mpp or 100), table.concat(mparts, ",")
+    )
+    if last_tick_state and quick == last_tick_state.quick and built_ref == last_tick_state.built then
+      return
+    end
+    last_tick_state = { quick = quick, built = built_ref }
+  else
+    last_tick_state = nil
+  end
+  local pieces = M.pieces(name)
   if running or modes.kite or (modes.idle == "speed" and (p.status or 0) == 0) then overlay(pieces, "Movement", "move") end
   if modes.th and p.status == 1 then overlay(pieces, "TH", "th") end
   M.lay_status_sets(pieces, p, modes)

@@ -539,9 +539,13 @@ local function remember_visible_places(visible, now)
   for _, panel in ipairs(visible) do remember_window_place(panel) end
 end
 
+local next_tick = 0
+
 local function tick()
   if not active then return end
   local now = clock()
+  if now < next_tick then return end
+  next_tick = now + 0.1
   if now >= next_status_sync then
     next_status_sync = now + STATUS_SYNC
     St.sync()
@@ -616,7 +620,7 @@ function M.enable()
   hide_native(true)
   St.sync()
   layout_key, vitals_key = nil, nil
-  next_status_sync, next_place_check, next_win_vitals = 0, 0, 0
+  next_tick, next_status_sync, next_place_check, next_win_vitals = 0, 0, 0, 0
   for _, panel in pairs(PANELS) do
     panel.place_sig = nil
     local place = storage.account[panel.place]
