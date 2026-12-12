@@ -550,61 +550,196 @@ local function estimate_stack_sort_steps(bags)
   return items * 2 + #bags * 4
 end
 
-local function clear_wardrobe(W, packing_index, reachable, tick)
-  while not cancel do
-    local w = worn()
-    local it
-    for _, candidate in ipairs(game.items(W)) do
-      if candidate.locked == 0 and movable(W, candidate.slot, w) then
-        it = candidate
-        break
+local function plan_wardrobes(bags, reachable, w)
+  local gear_list = collect_gear(bags, w, nil)
+  local plan_counts = {}
+  local idx = 1
+  for _, W in ipairs(WARDROBES) do
+    if reachable(W) then
+      plan_counts[W] = {}
+      local cap = game.bag_size(W) or 0
+      local fixed = 0
+      for _, it in ipairs(game.items(W) or {}) do
+        if it.locked ~= 0 or not movable(W, it.slot, w) then
+          fixed = fixed + 1
+        end
+      end
+      local avail = math.max(0, cap - fixed)
+      for _ = 1, avail do
+        local g = gear_list[idx]
+        if not g then break end
+        idx = idx + 1
+        plan_counts[W][g.id] = (plan_counts[W][g.id] or 0) + 1
       end
     end
-    if not it then return true end
-    local dest
-    if is_gear(it.id) then
-      dest = staging_dest(reachable, W, packing_index)
-    else
-      dest = nil
-      for _, bag in ipairs(FIELD_HOLD) do
-        if reachable(bag) and wardrobe_free(bag) > 0 then
-          dest = bag
-          break
+  end
+  return plan_counts
+end
+
+local function wardrobe_diff(W, plan, w)
+  local kept, excess = {}, {}
+  for _, it in ipairs(game.items(W) or {}) do
+    if it.locked == 0 and movable(W, it.slot, w) then
+      local want = is_gear(it.id) and (plan[it.id] or 0) or 0
+      local cur = kept[it.id] or 0
+      if cur < want then
+        kept[it.id] = cur + 1
+      else
+        excess[#excess + 1] = { slot = it.slot, id = it.id }
+      end
+    end
+  end
+  local need, need_total = {}, 0
+  for id, want in pairs(plan) do
+    local diff = want - (kept[id] or 0)
+    if diff > 0 then
+      need[id] = diff
+      need_total = need_total + diff
+    end
+  end
+  return excess, need, need_total
+end
+
+local function find_evict_dest(id, from_W, packing_index, reachable, get_free, needs_by_ward)
+  if is_gear(id) then
+    for _, W2 in ipairs(WARDROBES) do
+      if W2 ~= from_W and reachable(W2) and get_free(W2) > 0 then
+        local nw = needs_by_ward[W2]
+        if nw and (nw[id] or 0) > 0 then
+          nw[id] = nw[id] - 1
+          return W2
         end
       end
     end
-    if not dest then
-      chat.add("Mobile UI: stopped — no space to empty wardrobe (free wardrobe slots).")
-      return false
-    end
-    move_one(W, it.slot, dest)
-    tick("Emptying wardrobe for repack…")
   end
-  return false
+  for _, bag in ipairs(FIELD_HOLD) do
+    if reachable(bag) and get_free(bag) > 0 then
+      return bag
+    end
+  end
+  if is_gear(id) then
+    return staging_dest(reachable, from_W, packing_index)
+  end
 end
 
-local function fill_wardrobe(W, packing_index, reachable, bags, tick)
-  local cap = game.bag_size(W) or 0
-  local w = worn()
-  local gear_list = collect_gear(bags, w, nil)
-  while not cancel do
-    local free = cap - #game.items(W)
-    if free <= 0 then return end
-    local batch, last_g = {}, nil
-    local count = math.min(free, MOVE_BATCH)
-    for _ = 1, count do
-      local g, idx = next_gear_from(gear_list, packing_index, W)
-      if not g then break end
-      table.remove(gear_list, idx)
-      if find_slot(g.bag, g.slot) and movable(g.bag, g.slot, w) then
-        batch[#batch + 1] = { from_bag = g.bag, slot = g.slot, to_bag = W }
-        last_g = g
+local function collect_pull_sources(bags, reachable, w, excess_by_ward)
+  local sources = {}
+  for _, bag in ipairs(bags) do
+    if is_wardrobe(bag) then
+      for _, ex in ipairs(excess_by_ward[bag] or {}) do
+        if is_gear(ex.id) then
+          sources[#sources + 1] = { bag = bag, slot = ex.slot, id = ex.id }
+        end
+      end
+    elseif reachable(bag) then
+      for _, it in ipairs(game.items(bag) or {}) do
+        if it.locked == 0 and movable(bag, it.slot, w) and is_gear(it.id) then
+          sources[#sources + 1] = { bag = bag, slot = it.slot, id = it.id }
+        end
       end
     end
-    if #batch == 0 then return end
-    move_batch(batch)
-    tick(progress_label(last_g))
   end
+  return sources
+end
+
+local function orchestrate_gear_moves(bags, reachable, w, plan_counts, tick)
+  local dirty = {}
+  while not cancel do
+    local excess_by_ward, need_by_ward, total_excess, total_need = {}, {}, 0, 0
+    for _, W in ipairs(WARDROBES) do
+      if reachable(W) then
+        local ex, nd, nt = wardrobe_diff(W, plan_counts[W], w)
+        excess_by_ward[W] = ex
+        need_by_ward[W] = nd
+        total_excess = total_excess + #ex
+        total_need = total_need + nt
+      end
+    end
+    if total_excess == 0 and total_need == 0 then
+      for _, W in ipairs(WARDROBES) do
+        if cancel then return false end
+        if dirty[W] and reachable(W) then
+          actions.sort(W)
+          sleep(SORT_GAP)
+          tick("Sorting updated wardrobe…")
+        end
+      end
+      return true
+    end
+
+    local progressed = false
+    if total_need > 0 then
+      local sources = collect_pull_sources(bags, reachable, w, excess_by_ward)
+      for wi, W in ipairs(WARDROBES) do
+        if cancel then return false end
+        if reachable(W) then
+          local free = wardrobe_free(W)
+          local nd = need_by_ward[W]
+          if free > 0 and next(nd) then
+            local batch = {}
+            local limit = math.min(free, MOVE_BATCH)
+            for _, src in ipairs(sources) do
+              if src.bag ~= W and (nd[src.id] or 0) > 0 and find_slot(src.bag, src.slot) then
+                nd[src.id] = nd[src.id] - 1
+                batch[#batch + 1] = { from_bag = src.bag, slot = src.slot, to_bag = W }
+                if #batch >= limit then break end
+              end
+            end
+            if #batch > 0 then
+              ui.update(WIN, MSG, { text = ("Wardrobe %d: packing…"):format(wi) })
+              move_batch(batch)
+              dirty[W] = true
+              tick(("Wardrobe %d: packing…"):format(wi))
+              progressed = true
+              break
+            end
+          end
+        end
+      end
+    end
+
+    if not progressed and total_excess > 0 then
+      local free_cache = {}
+      local function get_free(bag)
+        local f = free_cache[bag]
+        if f == nil then
+          f = wardrobe_free(bag)
+          free_cache[bag] = f
+        end
+        return f
+      end
+      for wi, W in ipairs(WARDROBES) do
+        if cancel then return false end
+        local ex = excess_by_ward[W]
+        if ex and #ex > 0 then
+          local batch = {}
+          for _, item in ipairs(ex) do
+            local dest = find_evict_dest(item.id, W, wi, reachable, get_free, need_by_ward)
+            if dest and get_free(dest) > 0 then
+              free_cache[dest] = get_free(dest) - 1
+              batch[#batch + 1] = { from_bag = W, slot = item.slot, to_bag = dest }
+              if is_wardrobe(dest) then dirty[dest] = true end
+              if #batch >= MOVE_BATCH then break end
+            end
+          end
+          if #batch > 0 then
+            ui.update(WIN, MSG, { text = ("Wardrobe %d: clearing misplaced…"):format(wi) })
+            move_batch(batch)
+            dirty[W] = true
+            tick(("Wardrobe %d: clearing misplaced…"):format(wi))
+            progressed = true
+            break
+          end
+        end
+      end
+    end
+
+    if not progressed then
+      chat.add("Mobile UI: stopped — no space to swap wardrobe items (free a slot).")
+      return false
+    end
+  end
+  return false
 end
 
 local M = {}
@@ -633,26 +768,6 @@ local function run_job(title, work)
   if pending_done then pending_done() end
 end
 
-local function wardrobe_already_sorted(W, packing_index, bags)
-  local cur = {}
-  for _, it in ipairs(game.items(W) or {}) do
-    if it.locked ~= 0 or not is_gear(it.id) then return false end
-    cur[#cur + 1] = it
-  end
-  table.sort(cur, function(a, b) return a.slot < b.slot end)
-  local w = worn()
-  local want = collect_gear(bags, w, function(b)
-    local wi = wardrobe_index(b)
-    return not wi or wi >= packing_index
-  end)
-  local target_n = math.min(game.bag_size(W) or 0, #want)
-  if #cur ~= target_n then return false end
-  for i = 1, target_n do
-    if cur[i].id ~= want[i].id then return false end
-  end
-  return true
-end
-
 local function job_sort_gear(reachable, all_bag_ids)
   local bags = reachable_list(reachable, all_bag_ids)
   if #bags == 0 then
@@ -669,26 +784,10 @@ local function job_sort_gear(reachable, all_bag_ids)
     return
   end
 
-  local stopped = false
-  for packing_index, W in ipairs(WARDROBES) do
-    if cancel then
-      stopped = true
-      break
-    end
-    if not reachable(W) then goto next_ward end
-    if wardrobe_already_sorted(W, packing_index, bags) then
-      tick(("Wardrobe %d: already sorted."):format(packing_index))
-      goto next_ward
-    end
-    ui.update(WIN, MSG, { text = ("Wardrobe %d: emptying…"):format(packing_index) })
-    if not clear_wardrobe(W, packing_index, reachable, tick) then
-      stopped = true
-      break
-    end
-    ui.update(WIN, MSG, { text = ("Wardrobe %d: packing…"):format(packing_index) })
-    fill_wardrobe(W, packing_index, reachable, bags, tick)
-    ::next_ward::
-  end
+  local w = worn()
+  ui.update(WIN, MSG, { text = "Planning wardrobe sort…" })
+  local plan_counts = plan_wardrobes(bags, reachable, w)
+  local stopped = not orchestrate_gear_moves(bags, reachable, w, plan_counts, tick)
 
   ui.update(WIN, MSG, { text = "Re-equipping…" })
   restore_equipment(saved, tick)
