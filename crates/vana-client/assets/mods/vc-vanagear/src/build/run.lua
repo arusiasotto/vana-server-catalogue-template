@@ -102,10 +102,17 @@ local function gear_cache_key()
   return cache.gear_key(state)
 end
 
+local build_dirty, build_persist_count = false, 0
+
 local function persist_cache()
   if not state.job or not state.cands_ready or not next(state.built or {}) then return end
   state.cache_key = gear_cache_key()
   cache.write_job(state, state.built)
+  build_dirty, build_persist_count = false, 0
+end
+
+function M.flush_cache()
+  if build_dirty then persist_cache() end
 end
 
 local function try_load_cache()
@@ -302,8 +309,20 @@ local function catalogue_sets_key(job)
     modes.idle or "", modes.hybrid and "h" or "", modes.acc and "a" or "", table.concat(bits, ",") }, "|")
 end
 
+  local list_ref, map = nil, {}
+local function job_sets_map(job)
+  local list = M.job_sets(job)
+  if list ~= list_ref then
+    list_ref = list
+    map = {}
+    for _, s in ipairs(list) do map[s] = true end
+  end
+  return map
+end
+
 local function clear_sets_list_cache()
   sets_list_cache.job, sets_list_cache.key, sets_list_cache.list, sets_list_cache.by = nil, nil, nil, nil
+  list_ref = nil
 end
 
 -- The job's sets in the window's order: vanagear's plan.For for the job, subjob and weapons you have right now.
@@ -386,7 +405,9 @@ function M.build(name)
   if state.build_track and state.build_track.active then
     state.build_track.done[name] = true
   end
-  if #state.queue == 0 and not state.queue_fill then
+  build_dirty = true
+  build_persist_count = build_persist_count + 1
+  if (#state.queue == 0 and not state.queue_fill) or build_persist_count >= 16 then
     persist_cache()
   end
   return r
@@ -597,17 +618,10 @@ end
 -- Returns true while there is work left.
 function M.step()
   if not M.H.on() then return false end
-  if not state.ready then
-    index_step()
-    if state.ready and state.cands_phase == nil then reset_candidates() end
-    return true
-  end
-  if not state.job then return false end
-  if not state.cands_ready and candidates_step() then return true end
-  if state.want_cache then
+  if state.want_cache and state.job and state.owned_sig and state.owned_sig ~= "" then
     if try_load_cache() then
       state.want_cache = false
-    elseif state.owned_sig and state.owned_sig ~= "" then
+    else
       local saved = cache.saved_sig(state.job)
       if not saved or not cache.sigs_match(state.owned_sig, saved) then
         state.want_cache = false
@@ -615,6 +629,19 @@ function M.step()
     end
   end
   if plan_step() then return true end
+  local have_cached = next(state.built or {}) ~= nil and state.cache_key == gear_cache_key()
+  local need_warmup = not have_cached or state.build_all or state.queue_fill or #state.queue > 0
+  if not state.ready then
+    if not need_warmup then return false end
+    index_step()
+    if state.ready and state.cands_phase == nil then reset_candidates() end
+    return true
+  end
+  if not state.job then return false end
+  if not state.cands_ready then
+    if not need_warmup then return false end
+    if candidates_step() then return true end
+  end
   if queue_fill_step() then return true end
   if #state.queue > 0 then
     local name = table.remove(state.queue, 1)
@@ -865,8 +892,7 @@ end
 -- The set our status and toggles want between actions (vanagear template names when the engine is on).
 function M.default_set()
   local p = M.H.player() or {}
-  local job_sets = {}
-  for _, s in ipairs(M.job_sets(state.job or "")) do job_sets[s] = true end
+  local job_sets = job_sets_map(state.job or "")
   local modes = M.modes()
   local function first(...)
     for _, s in ipairs({ ... }) do
@@ -933,14 +959,13 @@ end
 -- Wearing the sets: the settings, and the player turned it on in the window (nothing moves after an update until
 -- they do).
 function M.loaded()
-  return M.H.on() and M.active() and state.job ~= nil and state.ready
+  return M.H.on() and M.active() and state.job ~= nil and (state.ready or next(state.built or {}) ~= nil)
 end
 
 -- The sets an action wears: {precast, midcast} names, and its element / weapon skill.
 -- With the engine on, names are vanagear's (Cure, Nuke, Burst, Ws_Default, SavageBlade...); otherwise the catalogue's.
 function M.route(act)
-  local job_sets = {}
-  for _, s in ipairs(M.job_sets(state.job)) do job_sets[s] = true end
+  local job_sets = job_sets_map(state.job)
   local modes = M.modes()
   local eng = M.H.engine()
   local function have(name) return name and job_sets[name] and name or nil end
@@ -1110,9 +1135,18 @@ function M.on_action(a)
       if w.id == a.param and rec and (rec.max_charges or 0) > 0 and not core.put_by_us(slot, w) then
         used[a.param] = true
         restore = true
+        restore_tries = 0
       end
     end
   end
+end
+
+function M.on_zone_change()
+  if not M.loaded() then return end
+  busy_until = 0
+  bump_cast_swaps()
+  restore = true
+  restore_tries = 0
 end
 
 -- Between actions: the status's set, and the Movement set's moving pieces while we run.

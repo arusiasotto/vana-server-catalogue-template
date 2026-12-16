@@ -90,6 +90,11 @@ events.on("job_change", function(main)
     load_for_job()
   end
 end)
+events.on("zone_change", function()
+  if not file_loaded() then builder.on_zone_change() end
+end)
+events.on("logout", function() builder.flush_cache() end)
+events.on("unload", function() builder.flush_cache() end)
 events.on("settings_changed", start)
 events.on("frame", function()
   core.decode_augments()

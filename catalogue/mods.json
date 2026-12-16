@@ -524,7 +524,7 @@
       "id": "vc-vanagear",
       "name": "vc-vanagear",
       "kind": "lua",
-      "version": "0.1.25",
+      "version": "0.1.26",
       "authors": [
         "Arusia"
       ],
@@ -743,13 +743,13 @@
         {
           "path": "init.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/init.lua",
-          "sha256": "999768fb0ff374704b138a6285c768ad727784e029f9f8c55f5fcce5be3b13cf",
-          "size": 4032
+          "sha256": "4005dcf567b8f660007d0e2336a166e0c121a2c3103a21f87b72be9dec985802",
+          "size": 4246
         },
         {
           "path": "mod.toml",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/mod.toml",
-          "sha256": "e13e0c9d9da8c7657b3c66415fb8ae6011334ea8210673bac3a61c16ab56fa92",
+          "sha256": "b9392e6bca96ac5a5be0c757da2fe9ae7907b27e69ea068e59d6f06c3bed3769",
           "size": 4450
         },
         {
@@ -785,8 +785,8 @@
         {
           "path": "src/build/run.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/src/build/run.lua",
-          "sha256": "d1ef4031f53397fd6b6f8cd65c72ed8de0e58c71c7ab0c60ceb7d48863e4f882",
-          "size": 52622
+          "sha256": "cdb6c7c97b91abbbfb132c2dfcdc921a93750f48fad34df0cfd3430c917b4440",
+          "size": 53550
         },
         {
           "path": "src/build/server.lua",
@@ -827,8 +827,8 @@
         {
           "path": "src/core.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/src/core.lua",
-          "sha256": "fcfa1667b78cf0437bdc3e4782c917ddaa930e452809c6e54046663072e35798",
-          "size": 15458
+          "sha256": "20fa7d0e52b7e3e856e7c02676b449f102ad84d3134b946fb24c98422c59eaa0",
+          "size": 15477
         },
         {
           "path": "src/equip_grid.lua",

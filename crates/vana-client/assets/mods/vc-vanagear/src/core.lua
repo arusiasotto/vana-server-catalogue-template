@@ -173,7 +173,7 @@ end
 local function ext_for(cur, items, owned)
   if cur and owned then
     for _, o in ipairs(owned) do
-      if o.bag == cur.bag and o.index == cur.index then return o.extdata end
+      if o.bag == cur.bag and o.index == cur.index and o.id == cur.id then return o.extdata end
     end
   end
   return cur and ext_at(items, cur.bag, cur.index)
