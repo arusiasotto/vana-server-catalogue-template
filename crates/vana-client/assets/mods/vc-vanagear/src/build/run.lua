@@ -910,6 +910,7 @@ end
 local busy_until = 0
 -- An action wore its sets: the status set goes back on once it ends.
 local restore = false
+local restore_tries = 0
 -- /vg stage: timers for Interim and midcast are cancelled when the cast ends or a new one starts.
 local cast_swaps = { gen = 0 }
 local STAGE_MIN_CAST = 0.35
@@ -1063,6 +1064,7 @@ function M.action(act)
     end)
     busy_until = clock() + math.max(3, cast + 2)
     restore = true
+    restore_tries = 0
     return false
   end
   -- A weapon skill or an ability lands at once: its set goes first (the server also refuses weapons and ammo once a
@@ -1086,6 +1088,7 @@ function M.action(act)
   -- Held until the action ends (its finish or interruption below), at most its cast time and a margin.
   busy_until = clock() + math.max(3, (r.cast or 0) + 2)
   restore = true
+  restore_tries = 0
   return false
 end
 
@@ -1246,8 +1249,18 @@ function M.tick()
   for slot = 0, 15 do sig[#sig + 1] = pieces[slot] and pieces[slot].name or "" end
   sig = name .. "|" .. table.concat(sig, "|")
   if sig == last_sig and not restore then return end
-  wear(pieces, "auto")
-  last_sig, restore = sig, false
+  local force_restore = restore and restore_tries > 0
+  local n = wear(pieces, "auto", force_restore and { force = true } or nil)
+  last_sig = sig
+  if restore then
+    if (force_restore and n == 0) or core.wants_met(wants(pieces), { log_names = false, owned = state.owned }) then
+      restore, restore_tries = false, 0
+    elseif restore_tries < 5 then
+      restore_tries = restore_tries + 1
+    else
+      restore, restore_tries = false, 0
+    end
+  end
 end
 
 function M.current() return last_default end

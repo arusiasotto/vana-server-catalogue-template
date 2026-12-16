@@ -524,7 +524,7 @@
       "id": "vc-vanagear",
       "name": "vc-vanagear",
       "kind": "lua",
-      "version": "0.1.24",
+      "version": "0.1.25",
       "authors": [
         "Arusia"
       ],
@@ -749,7 +749,7 @@
         {
           "path": "mod.toml",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/mod.toml",
-          "sha256": "755392201590f10b2df9ca5fbcaf18474679cad33202124c5fa5d7922435a998",
+          "sha256": "e13e0c9d9da8c7657b3c66415fb8ae6011334ea8210673bac3a61c16ab56fa92",
           "size": 4450
         },
         {
@@ -785,8 +785,8 @@
         {
           "path": "src/build/run.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/src/build/run.lua",
-          "sha256": "739d6ef53bc70a6f42ecd871a12eae2e53a3d5eef3256f37e60dbfd38ad60d92",
-          "size": 52154
+          "sha256": "d1ef4031f53397fd6b6f8cd65c72ed8de0e58c71c7ab0c60ceb7d48863e4f882",
+          "size": 52622
         },
         {
           "path": "src/build/server.lua",
