@@ -1,5 +1,5 @@
 name = "Touch Controls"
-version = "1.7.0"
+version = "1.7.1"
 description = "Three edge touch panels — Move stick, Cam stick, and Accept/Cancel/Menu — plus always-on-top Keys over menus."
 permissions = ["input.capture", "ui.native"]
 

@@ -485,19 +485,19 @@
       "id": "touch-controls",
       "name": "Touch Controls",
       "kind": "lua",
-      "version": "1.7.0",
+      "version": "1.7.1",
       "description": "Three edge touch panels \u2014 Move stick, Cam stick, and Accept/Cancel/Menu \u2014 plus always-on-top Keys over menus.",
       "files": [
         {
           "path": "init.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/touch-controls/init.lua",
-          "sha256": "2e359db197da81d8413a125ca8f10f2f8b6370fe4bb1c47d34f98ad11a0ab1cb",
-          "size": 9344
+          "sha256": "aa776f77dfb0456fd1a75d7dc2e016d5e514e58dc804eb67c58c3c26ddbdbf74",
+          "size": 12152
         },
         {
           "path": "mod.toml",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/touch-controls/mod.toml",
-          "sha256": "7c8c886e912f85a5771ddd1a8208daa6c36953ceb1cdcd5e1800de03253d562a",
+          "sha256": "9a51b0b0d159ee868a28dcdcb82b6a6e4dab6b9dde91fcdcf7f31dd36270a4b5",
           "size": 2024
         },
         {
