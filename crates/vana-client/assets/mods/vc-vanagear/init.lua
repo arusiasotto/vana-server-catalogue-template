@@ -5,11 +5,12 @@ local lac = require("src.lac")
 local builder = require("src.build.run")
 local builder_window = require("src.build.window")
 local pick = require("src.build.pick")
+local server = require("src.build.server")
 
 builder_window.install()
 
--- Our sets as names (set name -> slot -> item name: what was built, then what we picked by hand), for vc-vanatrust to
--- keep out of the trusts' pool.
+-- Our sets as names (set name -> slot -> item name: what was built, then what we picked by hand).
+-- Runs synchronously inside mods.call (short FILTER_CAP, cannot yield), so never call pick.pace() here.
 local player_sets_cache, player_sets_key
 
 mods.provide("player_sets", function()
@@ -19,10 +20,8 @@ mods.provide("player_sets", function()
   if key == player_sets_key and player_sets_cache then return player_sets_cache end
   local out = {}
   for name, r in pairs(st.built or {}) do
-    pick.pace()
     local set = {}
     for slot, o in pairs(r.slots) do
-      pick.pace()
       local rec = o.pick and pick.item(o.pick.id)
       if rec then set[slot] = rec.name end
     end
@@ -31,7 +30,6 @@ mods.provide("player_sets", function()
   local job = st.job
   local saved = job and builder.H.storage().builder and builder.H.storage().builder.jobs[job] or {}
   for name, picks in pairs(saved) do
-    pick.pace()
     out[name] = out[name] or {}
     for slot, slot_name in pairs(pick.SLOT_NAMES) do
       local h = picks[slot_name]
@@ -103,7 +101,7 @@ end)
 
 local bags_scanned = false
 local function maybe_scan_bags()
-  if not started or bags_scanned or not settings.get("on") then return end
+  if not started or bags_scanned or not settings.get("on") or not server.ready() then return end
   bags_scanned = true
   player_sets_key, player_sets_cache = nil, nil
   builder.refresh_bags()
@@ -111,7 +109,7 @@ end
 
 timer.every(0.4, function()
   builder.refresh_light()
-  if started and not bags_scanned and settings.get("on") then
+  if started and not bags_scanned and settings.get("on") and server.ready() then
     timer.after(0, maybe_scan_bags)
   end
   core.retry()
