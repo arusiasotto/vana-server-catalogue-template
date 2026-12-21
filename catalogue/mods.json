@@ -7,7 +7,8 @@
       "kind": "lua",
       "version": "1.1.0",
       "authors": [
-        "Arusia"
+        "Arusiasotto",
+        "Ferrin"
       ],
       "description": "Named multi-line command scripts per job (and for every job): run them with //cs <word>. Lines can wait, chain with then after the previous step finishes (game.pending / actions.when_done), or burst for no link gap.",
       "files": [
@@ -20,8 +21,8 @@
         {
           "path": "mod.toml",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/command-script/mod.toml",
-          "sha256": "23164452372b598eec128c7105df0e1c7931c7ae85a92d8f2a75dabd073622cd",
-          "size": 1304
+          "sha256": "944aa164294045f3ff092ab53b106fa33b8402807df2c81997db09c52da24ac2",
+          "size": 1319
         },
         {
           "path": "src/data.lua",
@@ -115,9 +116,9 @@
       "kind": "lua",
       "version": "0.1.45",
       "authors": [
-        "Arusia"
+        "Arusiasotto"
       ],
-      "description": "Modular HUD in an XIV-like look for mobile and overlay play. Each module hides the stock panel it replaces. Visual style only \u2014 not a port of the xiv-ui mod's behaviour.",
+      "description": "Modular HUD in an XIV-like look for mobile and overlay play. Each module hides the stock panel it replaces. Visual style only — not a port of the xiv-ui mod's behaviour.",
       "files": [
         {
           "path": "data/status_duration.tsv",
@@ -140,8 +141,8 @@
         {
           "path": "mod.toml",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/mobile-ui/mod.toml",
-          "sha256": "6934191b63f496677dab6d60b89804fc0a45d814a56d7d0cbfcc9f2abb584828",
-          "size": 4070
+          "sha256": "91e300e36a2d07138525c0438425306b158974415fca92d81b3070aa92a6a36c",
+          "size": 4075
         },
         {
           "path": "modules/bags.lua",
@@ -318,6 +319,7 @@
       "kind": "lua",
       "version": "1.0.0",
       "authors": [
+        "Arusiasotto",
         "vana-client"
       ],
       "description": "FPS, frame time (avg, worst, 1% low), entity count and Lua memory in a dockable edge window.",
@@ -331,8 +333,8 @@
         {
           "path": "mod.toml",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/performance/mod.toml",
-          "sha256": "220653b883080276816f4b225826aee227fc1103e3f8eeaac9914bd00e3a02a0",
-          "size": 703
+          "sha256": "dc00a15060fe45da7c622570332dca0a59c3e0f630cd1bdd38205f2c38b5becf",
+          "size": 718
         },
         {
           "path": "tests/frame.lua",
@@ -354,7 +356,7 @@
       "kind": "lua",
       "version": "1.1.3",
       "authors": [
-        "Arusia"
+        "Arusiasotto"
       ],
       "description": "Follows a character in another window and, while started, raises, wakes, removes ailments, cures and keeps the buffs you name. Warps by Home Point, Survival Guide or Waypoint in this window or the others, including a trip you take yourself.",
       "homepage": "https://github.com/arusiasotto/vana-server-catalogue-template",
@@ -368,8 +370,8 @@
         {
           "path": "mod.toml",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/team-mate/mod.toml",
-          "sha256": "8bcca2b2885c7064de597dc6860bf9663955c0a10fce0f2186d27494fe5f3073",
-          "size": 3701
+          "sha256": "98a72409269e37916675d33cd1c16ee6743a8dcb85bc40889fedaa139fea48a5",
+          "size": 3727
         },
         {
           "path": "src/places.lua",
@@ -486,7 +488,7 @@
       "name": "Touch Controls",
       "kind": "lua",
       "version": "1.7.1",
-      "description": "Three edge touch panels \u2014 Move stick, Cam stick, and Accept/Cancel/Menu \u2014 plus always-on-top Keys over menus.",
+      "description": "Three edge touch panels — Move stick, Cam stick, and Accept/Cancel/Menu — plus always-on-top Keys over menus.",
       "files": [
         {
           "path": "init.lua",
@@ -497,8 +499,8 @@
         {
           "path": "mod.toml",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/touch-controls/mod.toml",
-          "sha256": "9a51b0b0d159ee868a28dcdcb82b6a6e4dab6b9dde91fcdcf7f31dd36270a4b5",
-          "size": 2024
+          "sha256": "947aec6dcd268f44156b6387d93752d1ae53a6a8fdfc7bf17deae0814169b4ee",
+          "size": 2050
         },
         {
           "path": "src/keys.lua",
@@ -518,11 +520,15 @@
           "sha256": "c0d161f28de8cbc64a902263ad08c81fc94ff87c70030b3f692d751ca94d51c5",
           "size": 2171
         }
+      ],
+      "authors": [
+        "Arusiasotto"
       ]
     },
     {
       "authors": [
-        "Arusia"
+        "Arusiasotto",
+        "Ferrin"
       ],
       "commands": {
         "gs": {
@@ -854,8 +860,8 @@
         },
         {
           "path": "mod.toml",
-          "sha256": "0b2aa19665680819a83073a1a177647e53b132df8842ae73e5a8cf1b2261a14a",
-          "size": 4494,
+          "sha256": "5146aeb735256f0a7397666c7baf6e6dcedfb74cb342a1b64ec330b359f5b6a5",
+          "size": 4530,
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanagear/mod.toml"
         },
         {
@@ -1021,7 +1027,9 @@
       "version": "0.2.2"
     },
     {
-      "authors": [],
+      "authors": [
+        "Arusiasotto"
+      ],
       "commands": {
         "alliance": {
           "args": "<player|off>",
@@ -1328,8 +1336,8 @@
         },
         {
           "path": "mod.toml",
-          "sha256": "f43ec57c71b52e46b80104d064657ac1e59b78901b62fb381f82343b26f7aaad",
-          "size": 2638,
+          "sha256": "62c63e655935840bf444f9e168ae5ec5145201ab7c1fd3e905f25ef60d81aab7",
+          "size": 2664,
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/vc-vanatrust/mod.toml"
         },
         {

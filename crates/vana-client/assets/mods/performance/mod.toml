@@ -1,6 +1,6 @@
 name = "Performance"
 version = "1.0.0"
-authors = ["vana-client"]
+authors = ["Arusiasotto", "vana-client"]
 description = "FPS, frame time (avg, worst, 1% low), entity count and Lua memory in a dockable edge window."
 permissions = []
 

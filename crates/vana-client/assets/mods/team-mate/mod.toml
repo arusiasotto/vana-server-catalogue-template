@@ -1,6 +1,7 @@
 name = "Team-mate"
 version = "1.1.3"
 description = "Follows a character in another window and, while started, raises, wakes, removes ailments, cures and keeps the buffs you name. Warps by Home Point, Survival Guide or Waypoint in this window or the others, including a trip you take yourself."
+authors = ["Arusiasotto"]
 permissions = ["actions", "automation", "multibox"]
 
 [settings.on]

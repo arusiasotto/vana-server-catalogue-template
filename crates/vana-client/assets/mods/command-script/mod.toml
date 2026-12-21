@@ -1,7 +1,7 @@
 name = "Command Script"
 version = "1.1.0"
 description = "Named multi-line command scripts per job (and for every job): run them with //cs <word>. Lines can wait, chain with then after the previous step finishes (game.pending / actions.when_done), or burst for no link gap."
-authors = ["Arusia"]
+authors = ["Arusiasotto", "Ferrin"]
 permissions = ["actions", "automation", "ui.native"]
 
 [settings.on]
