@@ -48,9 +48,76 @@ end
 
 local job_now
 
+local TOAST_IDS = { "vg_conflict_bg", "vg_conflict_edge", "vg_conflict_title", "vg_conflict_msg" }
+local toast_gen = 0
+local conflict_notified = false
+
+local function clear_conflict_toast()
+  if not (hud and hud.remove) then return end
+  for _, id in ipairs(TOAST_IDS) do hud.remove(id) end
+end
+
+local function show_conflict_toast()
+  local msg = "VanaGear disabled: Gearshift is loaded. Turn Gearshift off to use VanaGear."
+  if log and log.error then log.error(msg) end
+  if chat and chat.add then chat.add(msg, { colour = 167 }) end
+  if not (hud and hud.rect and hud.text and hud.screen) then return end
+  local scr = hud.screen()
+  local u = scr.ui_scale or 1
+  local w = math.floor(420 * u)
+  local h = math.floor(54 * u)
+  local x = math.floor(((scr.w or 800) - w) / 2)
+  local y = math.floor(24 * u)
+  toast_gen = toast_gen + 1
+  local gen = toast_gen
+  hud.rect("vg_conflict_bg", { x = x, y = y, w = w, h = h, colour = { 56, 16, 16, 232 }, round = 6, layer = 190 })
+  hud.rect("vg_conflict_edge", { x = x, y = y, w = w, h = h, line = 1.5, colour = { 220, 75, 75, 255 }, round = 6, layer = 191 })
+  hud.text("vg_conflict_title", {
+    x = x + math.floor(14 * u), y = y + math.floor(8 * u),
+    text = "VanaGear Conflict", size = 1.0, font = "bold",
+    colour = { 255, 190, 190, 255 }, layer = 192,
+  })
+  hud.text("vg_conflict_msg", {
+    x = x + math.floor(14 * u), y = y + math.floor(29 * u),
+    text = "Gearshift is loaded — turn Gearshift off to use VanaGear.", size = 0.9,
+    colour = { 245, 232, 226, 255 }, layer = 192,
+  })
+  if timer and timer.after then
+    timer.after(6, function()
+      if toast_gen == gen then clear_conflict_toast() end
+    end)
+  end
+end
+
+local function gearshift_loaded()
+  if not (mods and mods.list) then return false end
+  for _, m in ipairs(mods.list()) do
+    if m.id == "gearshift" then return true end
+  end
+  return false
+end
+
+local function guard_gearshift()
+  if not settings.get("on") then
+    conflict_notified = false
+    return false
+  end
+  if not gearshift_loaded() then
+    conflict_notified = false
+    return false
+  end
+  lac.unload()
+  settings.set("on", false)
+  if not conflict_notified then
+    conflict_notified = true
+    show_conflict_toast()
+  end
+  return true
+end
+
 local function load_for_job()
   lac.unload()
-  if not settings.get("on") then return end
+  if not settings.get("on") or guard_gearshift() then return end
   local f = lac.find()
   if f then lac.load(f) end
 end
@@ -64,6 +131,7 @@ local started = false
 local function start()
   started = true
   job_now = main_job()
+  if guard_gearshift() then return end
   load_for_job()
 end
 
@@ -92,7 +160,10 @@ events.on("zone_change", function()
   if not file_loaded() then builder.on_zone_change() end
 end)
 events.on("logout", function() builder.flush_cache() end)
-events.on("unload", function() builder.flush_cache() end)
+events.on("unload", function()
+  clear_conflict_toast()
+  builder.flush_cache()
+end)
 events.on("settings_changed", start)
 events.on("frame", function()
   core.decode_augments()
@@ -108,6 +179,7 @@ local function maybe_scan_bags()
 end
 
 timer.every(0.4, function()
+  if guard_gearshift() then return end
   builder.refresh_light()
   if started and not bags_scanned and settings.get("on") and server.ready() then
     timer.after(0, maybe_scan_bags)
