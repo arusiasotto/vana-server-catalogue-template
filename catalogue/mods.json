@@ -628,6 +628,30 @@
       }
     },
     {
+      "id": "target-id",
+      "name": "Target ID",
+      "kind": "lua",
+      "version": "1.0.0",
+      "authors": [
+        "Arusia"
+      ],
+      "description": "Shows your current target's server ID on the HUD.",
+      "files": [
+        {
+          "path": "init.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/target-id/init.lua",
+          "sha256": "fc67d4712e6d5f0e30f8550d74ed8126cc60a21cf8d0b24217b5e106a89fc2e2",
+          "size": 1782
+        },
+        {
+          "path": "mod.toml",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/target-id/mod.toml",
+          "sha256": "fc56ca63ef4f7c34ddfb57311d9a2025c84f60bbd16505d33cdd99ac9f2f123e",
+          "size": 451
+        }
+      ]
+    },
+    {
       "id": "team-mate",
       "name": "Team-mate",
       "kind": "lua",
