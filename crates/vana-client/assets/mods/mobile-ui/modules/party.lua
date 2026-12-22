@@ -331,8 +331,8 @@ local function canvas_draw(list)
   local y = S.PAD
   for _, m in ipairs(list) do
     local w = S.FRAME_W - 2 * S.PAD
-    d[#d + 1] = { type = "text", x = S.PAD + 6, y = y + S.NAME_DY, text = job_tag(m), size = 0.72, font = "bold", colour = S.GOLD }
-    local name_spec = { type = "text", x = S.PAD + 32, y = y + S.NAME_DY + 1, text = display_name(m), size = 0.78,
+    d[#d + 1] = { type = "text", x = S.PAD + 6, y = y + S.NAME_DY, text = job_tag(m), size = 0.95, font = "bold", colour = S.GOLD }
+    local name_spec = { type = "text", x = S.PAD + 54, y = y + S.NAME_DY, text = display_name(m), size = 1.02,
       colour = name_colour(m) }
     if name_bold(m) then name_spec.font = "bold" end
     d[#d + 1] = name_spec
@@ -458,6 +458,7 @@ local function hud_bar_part(base, sfx, x, y, w, h, frac, fill, edge, u)
 end
 
 local function clear_panel_overlay(panel)
+  panel.touch_rect = nil
   if not panel.overlay_n or panel.overlay_n == 0 then return end
   for i = 1, panel.overlay_n do
     for _, id in ipairs(overlay_part_ids(panel.prefix .. i)) do
@@ -482,6 +483,7 @@ local function draw_panel_overlay(panel, list)
   local row_h = math.floor(S.ROW_H * u)
   local frame_w = math.floor(S.FRAME_W * u)
   local x0, y0 = overlay_origin(panel, u, list)
+  panel.touch_rect = { x = x0, y = y0, w = frame_w, h = panel.overlay_n * row_h }
   local bx_off, _, bg, seg, bh = overlay_bar_geom(u, frame_w)
   local alliance_panel = panel == PANELS.alliance
   for i, m in ipairs(list) do
@@ -494,9 +496,9 @@ local function draw_panel_overlay(panel, list)
     if not m._dummy then
       hud.rect(base .. "_hit", { x = x0, y = y, w = frame_w, h = row_h, colour = { 0, 0, 0, 0 }, layer = 2 })
     end
-    hud.text(base .. "_j", { x = x0 + 6 * u, y = y + S.NAME_DY * u, text = job_tag(m), size = 0.72, font = "bold",
+    hud.text(base .. "_j", { x = x0 + 6 * u, y = y + S.NAME_DY * u, text = job_tag(m), size = 0.95, font = "bold",
       colour = S.GOLD, layer = 4, tip = tip })
-    local name_spec = { x = x0 + 32 * u, y = y + (S.NAME_DY + 1) * u, text = display_name(m), size = 0.78,
+    local name_spec = { x = x0 + 54 * u, y = y + S.NAME_DY * u, text = display_name(m), size = 1.02,
       colour = name_colour(m), layer = 4, tip = tip }
     if name_bold(m) then name_spec.font = "bold" end
     hud.text(base .. "_n", name_spec)
@@ -657,5 +659,15 @@ events.on("battle_message", function(_, target, message, param1)
   if not active then return end
   St.on_battle_message(target, message, param1)
 end)
+
+function M.touch_bounds()
+  local out = {}
+  if not active then return out end
+  for _, panel in pairs(PANELS) do
+    local b = panel.touch_rect or (ui.is_open(panel.win) and ui.bounds(panel.win, panel.canvas))
+    if b then out[#out + 1] = b end
+  end
+  return out
+end
 
 return M

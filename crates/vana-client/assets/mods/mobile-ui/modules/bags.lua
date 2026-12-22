@@ -393,10 +393,40 @@ local function move_submenu(bag_id, slot, count)
   end)
 end
 
+local function wrap_tip_lines(text, width)
+  local out = {}
+  for para in (text .. "\n"):gmatch("([^\n]*)\n") do
+    if para ~= "" then
+      local line = ""
+      for word in para:gmatch("%S+") do
+        if line == "" then
+          line = word
+        elseif #line + 1 + #word <= width then
+          line = line .. " " .. word
+        else
+          out[#out + 1] = line
+          line = word
+        end
+      end
+      if line ~= "" then out[#out + 1] = line end
+    end
+  end
+  return out
+end
+
 local function context_menu(bag_id, slot, it)
   if not it or not it.id then return end
   local items = {}
   local handlers = {}
+  local title, text = item_tip(it)
+  items[#items + 1] = title
+  handlers[#handlers + 1] = function() end
+  for _, line in ipairs(wrap_tip_lines(text, 36)) do
+    items[#items + 1] = "  " .. line
+    handlers[#handlers + 1] = function() end
+  end
+  items[#items + 1] = "────────"
+  handlers[#handlers + 1] = function() end
   if usable(it.id) then
     items[#items + 1] = "Use"
     handlers[#handlers + 1] = function() actions.use_slot(bag_id, slot) end
@@ -562,7 +592,7 @@ local function define_window()
       end
       return
     end
-    if e.kind == "click" and e.button == "right" then
+    if e.kind == "click" and (e.button == "left" or e.button == "right") and bag then
       local slot = slot_at(e.x, e.y, bag, scroll_row)
       if not slot then return end
       local it = items_map(bag.id)[slot]

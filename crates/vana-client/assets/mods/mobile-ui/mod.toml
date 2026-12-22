@@ -1,5 +1,5 @@
 name = "Mobile UI"
-version = "0.1.45"
+version = "0.1.49"
 description = "Modular HUD in an XIV-like look for mobile and overlay play. Each module hides the stock panel it replaces. Visual style only — not a port of the xiv-ui mod's behaviour."
 authors = ["Arusiasotto"]
 permissions = ["ui.native", "actions", "automation", "input.capture", "packets.read", "mods"]
@@ -9,7 +9,7 @@ help = "Scan item tables for R/E/M/A upgrade materials (heuristic); writes data/
 
 [settings.on]
 type = "bool"
-default = false
+default = true
 label = "Mobile UI"
 help = "Turns on the modules you enable below."
 
