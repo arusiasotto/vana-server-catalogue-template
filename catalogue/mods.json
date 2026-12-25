@@ -1794,6 +1794,36 @@
       "kind": "lua",
       "name": "vc-vanatrust",
       "version": "0.4.3"
+    },
+    {
+      "id": "armoire",
+      "name": "Armoire",
+      "kind": "lua",
+      "version": "1.0.0",
+      "authors": [
+        "Arusia"
+      ],
+      "description": "Equipment frame for Vanadreams: view and equip main-job and subjob-eligible gear across all equip bags via c2s 0x050.",
+      "files": [
+        {
+          "path": "init.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/armoire/init.lua",
+          "sha256": "8667cd3227a411a4abdbd3a81d6fcef434b8689df41c69797d7bf5455d14a92a",
+          "size": 9316
+        },
+        {
+          "path": "mod.toml",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/armoire/mod.toml",
+          "sha256": "151cf0268955a9696f699b57e8d67857c143f5f60f350dfc351948c3d361d5f9",
+          "size": 983
+        },
+        {
+          "path": "src/equip.lua",
+          "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/armoire/src/equip.lua",
+          "sha256": "d4e75567e31c82e396979da3ce60e05f8792f974601077039bc056907592fcfd",
+          "size": 5386
+        }
+      ]
     }
   ]
 }
