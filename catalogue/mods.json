@@ -1808,8 +1808,8 @@
         {
           "path": "init.lua",
           "url": "https://raw.githubusercontent.com/arusiasotto/vana-server-catalogue-template/master/crates/vana-client/assets/mods/armoire/init.lua",
-          "sha256": "8667cd3227a411a4abdbd3a81d6fcef434b8689df41c69797d7bf5455d14a92a",
-          "size": 9316
+          "sha256": "7c49a580271e783d8c7ad7cb0c5d3f2d93166add137e56aa3b729c26158c7edd",
+          "size": 9347
         },
         {
           "path": "mod.toml",
